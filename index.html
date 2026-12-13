@@ -3,1372 +3,1208 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Panel Operator — Quantum Rush | Clash of Champions</title>
+  <title>Panel Operator — Game 3: Math Duel</title>
 
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Cinzel, JetBrains Mono, Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- KaTeX via CDN untuk Render Rumus Sains & Matematika -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-
-  <!-- Konfigurasi Game 2 -->
   <script src="config.js"></script>
 
   <style>
-    :root {
-      --navy-deep: #040814;
-      --gold-primary: #d4af37;
-      --gold-light: #f6e27a;
-    }
-
     body {
-      margin: 0;
-      background-color: var(--navy-deep);
+      background-color: #040814;
       color: #f8fafc;
       font-family: 'Plus Jakarta Sans', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-
     .arena-bg {
-      background:
-        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14) 0%, rgba(4, 8, 20, 0) 50%),
-        linear-gradient(180deg, #060d21 0%, #040814 100%);
+      background-color: #040814;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14) 0%, transparent 55%),
+        linear-gradient(180deg, #040814 0%, #070e22 100%);
     }
-
-    .font-cinzel {
-      font-family: 'Cinzel', serif;
-    }
-
-    .font-mono-tabular {
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-mono-num {
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
     }
-
     .text-gold-gradient {
-      background: linear-gradient(135deg, #fff3b0 0%, #d4af37 45%, #f6e27a 75%, #aa771c 100%);
+      background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 40%, #d4af37 70%, #aa771c 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
-
     .gold-border-card {
-      background: linear-gradient(165deg, rgba(13, 23, 52, 0.94) 0%, rgba(6, 12, 28, 0.97) 100%);
-      border: 1px solid rgba(212, 175, 55, 0.32);
-      box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.75);
+      background: linear-gradient(160deg, rgba(14, 24, 52, 0.94) 0%, rgba(6, 12, 28, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.8);
     }
-
-    @keyframes urgentBlink {
-      0%, 100% { color: #f87171; }
-      50% { color: #ffffff; }
+    .gold-border-active {
+      border: 2px solid #f6e27a !important;
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.45) !important;
     }
-
+    @keyframes pulseUrgent {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.75; transform: scale(1.03); }
+    }
     .timer-urgent {
-      animation: urgentBlink 0.8s infinite;
+      animation: pulseUrgent 0.65s infinite ease-in-out;
+      color: #fb7185 !important;
     }
-
-    .katex {
-      font-size: 1.04em;
-    }
+    .katex { font-size: 1.05em !important; }
   </style>
 </head>
-<body class="arena-bg min-h-screen pb-14">
+<body class="arena-bg min-h-screen pb-12">
 
-  <!-- ==================== 1. LAYAR KUNCI KODE AKSES OPERATOR ==================== -->
-  <div id="auth-screen" class="fixed inset-0 z-50 arena-bg flex items-center justify-center p-4">
-    <div class="gold-border-card rounded-3xl w-full max-w-md p-7 text-center">
-      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl border border-[#d4af37]/60 bg-[#0b1533] flex items-center justify-center shadow-lg">
-        <span class="font-cinzel font-black text-2xl text-gold-gradient">Q2</span>
-      </div>
-      <div class="text-[11px] font-bold tracking-[0.25em] uppercase text-[#d4af37] mb-1">
-        GAME MASTER & OPERATOR ACCESS
-      </div>
-      <h1 class="font-cinzel font-black text-2xl text-gold-gradient mb-2">
-        QUANTUM RUSH
-      </h1>
-      <p class="text-xs text-slate-400 mb-6">
-        Masukkan kode akses operator untuk mengendalikan papan skor dan layar proyektor.
-      </p>
+  <div id="operator-app" class="max-w-2xl mx-auto px-3.5 pt-3 space-y-4">
 
-      <form onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <input
-            id="passcode-input"
-            type="password"
-            autocomplete="off"
-            placeholder="Kode Akses Operator..."
-            class="w-full px-4 py-3.5 rounded-xl bg-[#040814] border border-[#d4af37]/45 focus:border-[#f6e27a] focus:outline-none text-center font-mono-tabular text-lg tracking-widest text-white"
-            required
-          />
+    <!-- Header Sticky -->
+    <header class="sticky top-2 z-30 gold-border-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2 backdrop-blur-md">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="op-conn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="op-conn-label" class="text-[11px] font-bold tracking-wider text-slate-300 uppercase">Menghubungkan...</span>
         </div>
-        <p id="auth-error" class="hidden text-xs font-semibold text-rose-400">
-          Kode akses salah. Periksa kembali konfigurasi Anda.
-        </p>
-        <button
-          type="submit"
-          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#f6e27a] text-[#040814] font-extrabold text-sm tracking-wider uppercase shadow-lg active:scale-[0.99] transition cursor-pointer"
-        >
-          Buka Panel Operator
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== 2. PANEL UTAMA OPERATOR ==================== -->
-  <div id="operator-app" class="hidden max-w-4xl mx-auto px-3.5 sm:px-6 pt-3 space-y-4">
-
-    <!-- Sticky Top Bar: Status Sync + Timer Live + Tombol Proyektor + Kunci -->
-    <header class="sticky top-2 z-30 gold-border-card rounded-2xl px-3.5 sm:px-4 py-3 backdrop-blur-md flex items-center justify-between gap-2.5">
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <span id="op-conn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-          <span id="op-conn-text" class="text-[11px] font-bold text-slate-300 truncate">Menghubungkan...</span>
-        </div>
-        <div class="flex items-center gap-2 mt-0.5">
-          <h1 class="font-cinzel font-extrabold text-sm sm:text-base text-gold-gradient truncate">QUANTUM RUSH</h1>
-          <span id="op-header-sesi" class="px-2 py-0.5 rounded bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#f6e27a] text-[10px] font-bold">
-            SESI 1
-          </span>
-        </div>
+        <h2 class="font-cinzel text-base sm:text-lg font-black text-gold-gradient leading-tight">
+          GAME 3 • OPERATOR
+        </h2>
       </div>
 
-      <!-- Mini Timer Monitor -->
-      <div class="flex items-center gap-2 bg-[#040814]/90 border border-[#d4af37]/40 rounded-xl px-2.5 sm:px-3 py-1.5">
-        <div class="text-right">
-          <div id="op-stage-label" class="text-[10px] font-extrabold uppercase tracking-wider text-[#d4af37]">STANDBY</div>
-          <div id="op-timer-status" class="text-[10px] text-slate-400">Siap</div>
-        </div>
-        <div id="op-timer-display" class="font-mono-tabular font-black text-xl sm:text-3xl text-gold-gradient min-w-[38px] text-center">
-          --
-        </div>
-      </div>
-
-      <!-- Tombol Buka Proyektor & Kunci -->
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-2">
         <a
           href="proyektor.html"
           target="_blank"
           rel="noopener noreferrer"
-          title="Buka Layar Proyektor di Tab Baru"
-          class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#f6e27a] hover:brightness-105 text-[#040814] font-extrabold text-xs tracking-wide flex items-center gap-1.5 shadow-md transition"
+          class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#bf953f] to-[#aa771c] hover:brightness-110 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow flex items-center gap-1.5"
         >
-          <span>🖥</span>
-          <span class="hidden sm:inline">Proyektor</span>
+          <span>📺</span>
+          <span>Proyektor</span>
         </a>
 
         <button
-          onclick="logoutOperator()"
-          title="Kunci Panel"
-          class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 cursor-pointer"
+          onclick="toggleSetupDrawer()"
+          class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-[#d4af37]/40 text-xs font-bold text-[#f6e27a] cursor-pointer"
         >
-          🔒
+          ⚙ Setup
         </button>
       </div>
     </header>
 
     <!-- Toast Notifikasi -->
-    <div id="toast-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-[#f6e27a] text-xs sm:text-sm font-semibold text-white shadow-2xl">
-    </div>
+    <div id="toast-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 border border-[#d4af37] text-xs font-bold text-[#f6e27a] shadow-2xl text-center max-w-[90vw]"></div>
 
-    <!-- ==================== SEKSI A: KONTROL 3 FASE LAYAR PROYEKTOR ==================== -->
-    <section class="gold-border-card rounded-2xl p-4 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#d4af37]">
-          Fase Layar Proyektor
-        </h2>
-        <span id="active-phase-badge" class="text-[11px] font-bold text-slate-300">
-          Aktif: Fase Standby
-        </span>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2.5">
+    <!-- Bagian 1: Setup Pertandingan -->
+    <section id="setup-section" class="gold-border-card rounded-2xl p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="font-cinzel text-sm font-extrabold text-[#f6e27a] tracking-wider uppercase">
+          1. Setup Pertandingan &amp; Peserta
+        </h3>
         <button
-          id="btn-phase-STANDBY"
-          onclick="setScreenPhase('STANDBY')"
-          class="py-3 px-2 rounded-xl border-2 text-center transition cursor-pointer"
+          onclick="refreshBankSoal(true)"
+          class="text-[11px] font-semibold text-sky-400 hover:text-sky-300 underline cursor-pointer"
         >
-          <div class="text-base sm:text-lg mb-0.5">🌌</div>
-          <div class="text-xs sm:text-sm font-extrabold">Fase Standby</div>
-          <div class="text-[10px] opacity-75 hidden sm:block">Judul Quantum Rush</div>
-        </button>
-
-        <button
-          id="btn-phase-PERSIAPAN"
-          onclick="setScreenPhase('PERSIAPAN')"
-          class="py-3 px-2 rounded-xl border-2 text-center transition cursor-pointer"
-        >
-          <div class="text-base sm:text-lg mb-0.5">⚡</div>
-          <div class="text-xs sm:text-sm font-extrabold">Fase Persiapan</div>
-          <div class="text-[10px] opacity-75 hidden sm:block">Briefing & Lineup</div>
-        </button>
-
-        <button
-          id="btn-phase-ARENA"
-          onclick="setScreenPhase('ARENA')"
-          class="py-3 px-2 rounded-xl border-2 text-center transition cursor-pointer"
-        >
-          <div class="text-base sm:text-lg mb-0.5">🏟</div>
-          <div class="text-xs sm:text-sm font-extrabold">Fase Arena</div>
-          <div class="text-[10px] opacity-75 hidden sm:block">Mulai Pertandingan</div>
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== SEKSI B: RINGKASAN SKOR LIVE & SETUP TIM ==================== -->
-    <section class="gold-border-card rounded-2xl p-4">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#d4af37]">
-          Papan Skor Langsung
-        </h2>
-        <button
-          onclick="toggleSection('setup-drawer')"
-          class="px-3 py-1 rounded-lg bg-[#d4af37]/15 hover:bg-[#d4af37]/25 border border-[#d4af37]/50 text-[#f6e27a] text-xs font-bold cursor-pointer"
-        >
-          ⚙ Setup Tim & Sesi
+          ↻ Muat Ulang Soal
         </button>
       </div>
 
-      <div id="op-scoreboard" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <!-- Diisi dinamis oleh JS -->
-      </div>
-
-      <!-- Drawer Pengaturan Pertandingan & Nama Tim (Collapsible) -->
-      <div id="setup-drawer" class="hidden mt-4 pt-4 border-t border-[#d4af37]/25 space-y-4">
+      <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-            Preset Cepat Penyisihan 1 (Opsional)
-          </label>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onclick="applyPreset('SESI_1')"
-              class="py-2 px-3 rounded-xl bg-[#091533] hover:bg-[#10224f] border border-[#d4af37]/40 text-left text-xs font-semibold text-[#f6e27a] cursor-pointer"
-            >
-              ⚡ Sesi 1 (3 Tim)
-            </button>
-            <button
-              type="button"
-              onclick="applyPreset('SESI_2')"
-              class="py-2 px-3 rounded-xl bg-[#091533] hover:bg-[#10224f] border border-[#d4af37]/40 text-left text-xs font-semibold text-[#f6e27a] cursor-pointer"
-            >
-              ⚡ Sesi 2 (2 Tim)
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-              Sesi Bank Soal
-            </label>
-            <div class="flex gap-2">
-              <select
-                id="setup-sesi-select"
-                onchange="document.getElementById('setup-sesi-input').value = this.value"
-                class="bg-[#040814] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
-              >
-                <option value="Sesi 1">Sesi 1</option>
-                <option value="Sesi 2">Sesi 2</option>
-              </select>
-              <input
-                id="setup-sesi-input"
-                type="text"
-                value="Sesi 1"
-                placeholder="Nama Sesi..."
-                class="flex-1 bg-[#040814] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-              Jumlah Tim Bertanding
-            </label>
-            <div class="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                id="btn-count-2"
-                onclick="setSetupTeamCount(2)"
-                class="py-2 rounded-xl border text-xs font-extrabold cursor-pointer"
-              >
-                2 TIM
-              </button>
-              <button
-                type="button"
-                id="btn-count-3"
-                onclick="setSetupTeamCount(3)"
-                class="py-2 rounded-xl border text-xs font-extrabold cursor-pointer"
-              >
-                3 TIM
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Nama Peserta (Slot Tetap Tim 1 – Tim 3)
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div class="flex items-center gap-2 bg-[#040814] border border-slate-700 rounded-xl px-3 py-1.5">
-              <span class="text-[11px] font-mono-tabular font-bold text-[#d4af37]">T1</span>
-              <input id="setup-t1-nama" type="text" placeholder="Nama Tim 1" class="w-full bg-transparent text-xs font-bold text-white focus:outline-none" />
-            </div>
-            <div class="flex items-center gap-2 bg-[#040814] border border-slate-700 rounded-xl px-3 py-1.5">
-              <span class="text-[11px] font-mono-tabular font-bold text-[#d4af37]">T2</span>
-              <input id="setup-t2-nama" type="text" placeholder="Nama Tim 2" class="w-full bg-transparent text-xs font-bold text-white focus:outline-none" />
-            </div>
-            <div id="setup-t3-wrap" class="flex items-center gap-2 bg-[#040814] border border-slate-700 rounded-xl px-3 py-1.5">
-              <span class="text-[11px] font-mono-tabular font-bold text-[#d4af37]">T3</span>
-              <input id="setup-t3-nama" type="text" placeholder="Nama Tim 3" class="w-full bg-transparent text-xs font-bold text-white focus:outline-none" />
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <button
-            type="button"
-            onclick="saveTeamSettingsOnly()"
-            class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs cursor-pointer"
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Sesi Soal</label>
+          <select
+            id="setup-sesi"
+            class="w-full px-3 py-2.5 rounded-xl bg-[#040814] border border-slate-700 focus:border-[#d4af37] text-sm font-bold text-white"
           >
-            💾 Simpan Nama & Sesi (Tanpa Reset Skor)
-          </button>
-          <button
-            type="button"
-            onclick="applyAndResetMatch()"
-            class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#f6e27a] text-[#040814] font-extrabold text-xs cursor-pointer"
-          >
-            🔄 Terapkan & Reset Papan Baru
-          </button>
-          <button
-            type="button"
-            onclick="fetchBankSoal(true)"
-            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs cursor-pointer"
-          >
-            📥 Muat Ulang Bank Soal
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SEKSI C: NAVIGASI GILIRAN TIM & GRID SOAL (1-5) ==================== -->
-    <section class="gold-border-card rounded-2xl p-4 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#d4af37]">
-          1. Pilih Giliran Tim & Nomor Soal
-        </h2>
-        <span id="bank-soal-counter" class="text-[11px] text-slate-400 font-mono-tabular">
-          0 soal dimuat
-        </span>
-      </div>
-
-      <div id="slot-tabs" class="grid grid-cols-3 gap-2">
-        <!-- Diisi dinamis oleh JS -->
-      </div>
-
-      <div>
-        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-          <span>Pilih Nomor Soal (1 – 5):</span>
-          <span>
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"></span>Benar
-            <span class="inline-block w-2 h-2 rounded-full bg-rose-400 ml-2 mr-1"></span>Salah
-          </span>
-        </div>
-        <div id="question-grid" class="grid grid-cols-5 gap-2">
-          <!-- Tombol 1..5 diisi dinamis oleh JS -->
-        </div>
-      </div>
-
-      <!-- Preview Soal & Kunci Jawaban untuk Game Master -->
-      <div class="rounded-2xl bg-[#040814]/90 border border-[#d4af37]/30 p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-[#d4af37] block">TOPIK SOAL TERPILIH</span>
-            <h3 id="preview-topik" class="font-bold text-base sm:text-lg text-white">
-              Pilih soal untuk melihat topik
-            </h3>
-          </div>
-          <span id="preview-meta" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tabular text-xs text-[#f6e27a]">
-            Tim 1 • Soal 1
-          </span>
-        </div>
-
-        <div id="preview-img-box" class="hidden">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pratinjau Diagram:</div>
-          <div class="inline-block bg-white p-2 rounded-xl border border-[#d4af37]/60">
-            <img id="preview-img-el" src="" alt="Preview Diagram" class="max-h-40 w-auto object-contain rounded" />
-          </div>
+            <option value="Sesi 1">Sesi 1</option>
+            <option value="Sesi 2">Sesi 2</option>
+          </select>
         </div>
 
         <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Teks Pertanyaan:</div>
-          <div id="preview-pertanyaan" class="text-sm sm:text-base text-slate-200 leading-relaxed">
-            -
-          </div>
-        </div>
-
-        <div class="rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3">
-          <div class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 mb-0.5">
-            🔑 Kunci Jawaban (Hanya Tampil di Panel Operator)
-          </div>
-          <div id="preview-jawaban" class="text-sm sm:text-base font-bold text-emerald-200">
-            -
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Jumlah Tim</label>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#040814] border border-slate-700">
+            <button
+              type="button"
+              id="btn-mode-2tim"
+              onclick="setSetupTeamCount(2)"
+              class="py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-[#d4af37] text-slate-950"
+            >
+              2 TIM
+            </button>
+            <button
+              type="button"
+              id="btn-mode-3tim"
+              onclick="setSetupTeamCount(3)"
+              class="py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer text-slate-400 hover:text-white"
+            >
+              3 TIM
+            </button>
           </div>
         </div>
       </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-[#d4af37] mb-1">Nama Tim 1</label>
+          <input id="setup-tim1" type="text" placeholder="TIM ALPHA" class="w-full px-3 py-2 rounded-xl bg-[#040814] border border-slate-700 focus:border-[#d4af37] text-sm font-bold text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-[#d4af37] mb-1">Nama Tim 2</label>
+          <input id="setup-tim2" type="text" placeholder="TIM BETA" class="w-full px-3 py-2 rounded-xl bg-[#040814] border border-slate-700 focus:border-[#d4af37] text-sm font-bold text-white" />
+        </div>
+        <div id="wrap-setup-tim3" class="hidden">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-[#d4af37] mb-1">Nama Tim 3</label>
+          <input id="setup-tim3" type="text" placeholder="TIM GAMMA" class="w-full px-3 py-2 rounded-xl bg-[#040814] border border-slate-700 focus:border-[#d4af37] text-sm font-bold text-white" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <button
+          onclick="applyTeamNamesOnly()"
+          class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-[#d4af37]/50 text-[#f6e27a] font-bold text-xs uppercase tracking-wider cursor-pointer"
+        >
+          Simpan Nama Tim (Tanpa Reset Skor)
+        </button>
+        <button
+          onclick="applyAndResetBoard()"
+          class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#bf953f] to-[#aa771c] hover:brightness-110 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow cursor-pointer"
+        >
+          Terapkan &amp; Reset Papan Baru
+        </button>
+      </div>
     </section>
 
-    <!-- ==================== SEKSI D: KONTROL ALUR PERMAINAN BERURUTAN (FASE ARENA) ==================== -->
+    <!-- Bagian 2: Kontrol Live & Tampilan Layar -->
     <section class="gold-border-card rounded-2xl p-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#d4af37]">
-          2. Kontrol Alur Arena & Penilaian
-        </h2>
-        <button
-          onclick="setScreenPhase('ARENA')"
-          class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-300 cursor-pointer"
-        >
-          🏟 Kembali ke Arena Utama
-        </button>
+      <!-- Kontrol Tampilan Layar Proyektor (Fase Persiapan & Arena 1-2-3) -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Kontrol Layar Proyektor</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            onclick="setPreparationScreen()"
+            class="py-2.5 px-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-400/50 text-indigo-200 font-extrabold text-xs uppercase tracking-wider cursor-pointer"
+          >
+            🛡 Fase Persiapan
+          </button>
+
+          <button
+            onclick="triggerArenaCountdown()"
+            class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-[#bf953f] to-[#aa771c] hover:brightness-110 text-slate-950 font-black text-xs uppercase tracking-wider shadow cursor-pointer"
+          >
+            ⚔ ARENA (1-2-3)
+          </button>
+
+          <button
+            onclick="setStandbyScreen()"
+            class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs uppercase tracking-wider cursor-pointer"
+          >
+            ⏸ Standby
+          </button>
+        </div>
       </div>
 
-      <!-- TAHAP 1: Tampilkan Topik & Timer 10 Detik -->
-      <div class="rounded-xl bg-[#040814]/80 border border-slate-800 p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-[#f6e27a]">TAHAP 1 • PENENTUAN RISIKO (10 DETIK)</span>
-          <span class="text-[11px] text-slate-400">Hanya topik yang muncul di proyektor</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <button
-            onclick="startStageRisiko()"
-            class="sm:col-span-8 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-105 text-[#040814] font-extrabold text-xs sm:text-sm tracking-wide uppercase shadow-md active:scale-[0.99] transition cursor-pointer"
-          >
-            ▶ Tampilkan Topik + Timer 10d
-          </button>
-          <div class="sm:col-span-4 grid grid-cols-2 gap-2">
-            <button
-              onclick="togglePauseTimer()"
-              class="py-3 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white cursor-pointer"
-            >
-              ⏯ Jeda/Lanjut
-            </button>
-            <button
-              onclick="stopTimerOnly()"
-              class="py-3 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-rose-300 cursor-pointer"
-            >
-              ⏹ Stop
-            </button>
+      <!-- Bar Status & Timer Real-time -->
+      <div class="flex items-center justify-between gap-3 bg-[#040814] border border-slate-800 rounded-xl p-3">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Status Arena</div>
+          <div id="op-status-badge" class="text-sm font-extrabold text-[#f6e27a] uppercase mt-0.5">
+            STANDBY (PILIH SOAL)
+          </div>
+          <div id="op-active-meta" class="text-[11px] text-slate-400 mt-0.5">
+            Sesi 1 • Belum ada soal aktif
           </div>
         </div>
-      </div>
 
-      <!-- PILIH & KUNCI NOMINAL RISIKO POIN -->
-      <div class="rounded-xl bg-[#040814]/80 border border-slate-800 p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-[#f6e27a]">KUNCI NOMINAL RISIKO POIN PILIHAN TIM</span>
-          <span id="locked-risk-indicator" class="text-xs font-mono-tabular font-bold text-emerald-400">
-            Terkunci: 100 Poin
-          </span>
-        </div>
-        <div class="grid grid-cols-3 gap-2.5">
-          <button
-            id="btn-risk-100"
-            onclick="selectRiskPoints(100)"
-            class="py-3.5 rounded-xl border-2 font-mono-tabular font-black text-base sm:text-lg transition cursor-pointer"
-          >
-            100 POIN
-          </button>
-          <button
-            id="btn-risk-200"
-            onclick="selectRiskPoints(200)"
-            class="py-3.5 rounded-xl border-2 font-mono-tabular font-black text-base sm:text-lg transition cursor-pointer"
-          >
-            200 POIN
-          </button>
-          <button
-            id="btn-risk-300"
-            onclick="selectRiskPoints(300)"
-            class="py-3.5 rounded-xl border-2 font-mono-tabular font-black text-base sm:text-lg transition cursor-pointer"
-          >
-            300 POIN
-          </button>
+        <div class="text-right px-3.5 py-1.5 rounded-xl bg-slate-900 border border-[#d4af37]/40">
+          <div id="op-timer-mode" class="text-[9px] font-bold uppercase tracking-widest text-[#d4af37]">TIMER</div>
+          <div id="op-timer-display" class="font-mono-num text-3xl font-black text-white leading-none mt-0.5">--</div>
         </div>
       </div>
 
-      <!-- TAHAP 2: Buka Soal & Timer 30 Detik -->
-      <div class="rounded-xl bg-[#040814]/80 border border-slate-800 p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-[#f6e27a]">TAHAP 2 • PENGERJAAN SOAL (30 DETIK)</span>
-          <span class="text-[11px] text-slate-400">Membuka teks soal & gambar diagram</span>
+      <!-- Tombol Pengunci Bel -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">2. Kunci Bel Tim Tercepat</span>
+          <span class="text-[11px] text-slate-400">Timer Jawab: 10 Detik</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+
+        <div id="op-buzzer-grid" class="grid grid-cols-2 gap-2.5">
           <button
-            onclick="startStageSoal()"
-            class="sm:col-span-8 py-3.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:brightness-110 text-white font-extrabold text-xs sm:text-sm tracking-wide uppercase shadow-md active:scale-[0.99] transition cursor-pointer"
+            id="btn-bel-1"
+            onclick="triggerTeamBuzzer(1)"
+            class="p-3.5 rounded-2xl border-2 border-[#d4af37]/50 bg-gradient-to-b from-slate-800 to-slate-900 hover:border-[#f6e27a] active:scale-95 transition-all text-left cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
           >
-            📖 Buka Soal + Timer 30d
+            <div class="flex items-center justify-between text-[10px] font-bold text-[#d4af37] uppercase mb-1">
+              <span>🔔 BEL TIM 1</span>
+              <span id="op-skor-1" class="font-mono-num text-xs text-white bg-slate-950 px-2 py-0.5 rounded">0</span>
+            </div>
+            <div id="op-nama-1" class="font-cinzel text-sm sm:text-base font-black text-white truncate">TIM ALPHA</div>
           </button>
-          <div class="sm:col-span-4 grid grid-cols-2 gap-2">
-            <button
-              onclick="togglePauseTimer()"
-              class="py-3.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white cursor-pointer"
-            >
-              ⏯ Jeda/Lanjut
-            </button>
-            <button
-              onclick="stopTimerOnly()"
-              class="py-3.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-rose-300 cursor-pointer"
-            >
-              ⏹ Stop
-            </button>
-          </div>
+
+          <button
+            id="btn-bel-2"
+            onclick="triggerTeamBuzzer(2)"
+            class="p-3.5 rounded-2xl border-2 border-[#d4af37]/50 bg-gradient-to-b from-slate-800 to-slate-900 hover:border-[#f6e27a] active:scale-95 transition-all text-left cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+          >
+            <div class="flex items-center justify-between text-[10px] font-bold text-[#d4af37] uppercase mb-1">
+              <span>🔔 BEL TIM 2</span>
+              <span id="op-skor-2" class="font-mono-num text-xs text-white bg-slate-950 px-2 py-0.5 rounded">0</span>
+            </div>
+            <div id="op-nama-2" class="font-cinzel text-sm sm:text-base font-black text-white truncate">TIM BETA</div>
+          </button>
+
+          <button
+            id="btn-bel-3"
+            onclick="triggerTeamBuzzer(3)"
+            class="hidden p-3.5 rounded-2xl border-2 border-[#d4af37]/50 bg-gradient-to-b from-slate-800 to-slate-900 hover:border-[#f6e27a] active:scale-95 transition-all text-left cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+          >
+            <div class="flex items-center justify-between text-[10px] font-bold text-[#d4af37] uppercase mb-1">
+              <span>🔔 BEL TIM 3</span>
+              <span id="op-skor-3" class="font-mono-num text-xs text-white bg-slate-950 px-2 py-0.5 rounded">0</span>
+            </div>
+            <div id="op-nama-3" class="font-cinzel text-sm sm:text-base font-black text-white truncate">TIM GAMMA</div>
+          </button>
         </div>
       </div>
 
-      <!-- Banner Peringatan Waktu Habis / Menunggu Konfirmasi -->
-      <div id="op-waiting-confirm-banner" class="hidden rounded-xl bg-amber-500/15 border border-amber-400 px-3.5 py-2.5 flex items-center justify-between gap-2 animate-pulse">
-        <span class="text-xs font-extrabold text-amber-300">
-          ⏳ WAKTU HABIS! Soal ditahan — silakan konfirmasi keputusan (BENAR / SALAH).
-        </span>
-      </div>
-
-      <!-- TAHAP 3: KEPUTUSAN BENAR / SALAH -->
+      <!-- Tombol Penilaian -->
       <div class="grid grid-cols-2 gap-3 pt-1">
         <button
           id="btn-judge-benar"
           onclick="judgeAnswer(true)"
-          class="py-4 px-3 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-700 hover:brightness-110 text-white font-extrabold text-sm sm:text-base tracking-wide shadow-lg active:scale-[0.98] transition cursor-pointer"
+          disabled
+          class="py-4 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-black text-sm sm:text-base uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
         >
-          ✔ BENAR (+100)
+          ✅ BENAR (<span id="lbl-poin-benar">+100</span>)
         </button>
+
         <button
           id="btn-judge-salah"
           onclick="judgeAnswer(false)"
-          class="py-4 px-3 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 hover:brightness-110 text-white font-extrabold text-sm sm:text-base tracking-wide shadow-lg active:scale-[0.98] transition cursor-pointer"
+          disabled
+          class="py-4 px-3 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black text-sm sm:text-base uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
         >
-          ✖ SALAH (-100)
+          ❌ SALAH / HANGUS (<span id="lbl-poin-salah">-50</span>)
+        </button>
+      </div>
+
+      <!-- Tombol Konfirmasi Hangus Manual (Tanpa Penekan Bel) -->
+      <button
+        id="btn-hangus-rebutan"
+        onclick="forfeitQuestionNoBuzzer()"
+        disabled
+        class="w-full py-2.5 px-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/50 text-rose-200 font-extrabold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+      >
+        ⛔ Hanguskan Soal (Tidak Ada Tim Menjawab • 0 Poin)
+      </button>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          id="btn-cancel-bel"
+          onclick="cancelBuzzer()"
+          disabled
+          class="py-2.5 px-2 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold text-xs uppercase cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+        >
+          ↩ Batal Bel
+        </button>
+
+        <button
+          id="btn-reset-soal"
+          onclick="resetCurrentQuestion()"
+          disabled
+          class="py-2.5 px-2 rounded-xl bg-sky-500/20 border border-sky-500/50 text-sky-300 font-bold text-xs uppercase cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+        >
+          ↻ Reset Soal Aktif
         </button>
       </div>
     </section>
 
-    <!-- ==================== SEKSI E: UTILITAS DARURAT & SIMPAN REKAP ==================== -->
+    <!-- Bagian 3: Naskah Soal & Kunci Jawaban GM -->
+    <section id="op-question-card" class="gold-border-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="font-cinzel text-sm font-extrabold text-[#f6e27a] tracking-wider uppercase">
+          3. Naskah Soal &amp; Kunci Jawaban
+        </h3>
+        <span id="op-q-round-tag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#d4af37]/20 text-[#f6e27a]">-</span>
+      </div>
+
+      <div id="op-q-empty" class="text-center py-6 text-xs text-slate-400">
+        Pilih salah satu nomor soal (1–15) di bawah (akan diawali hitungan 1, 2, 3 sebelum soal tampil).
+      </div>
+
+      <div id="op-q-content" class="hidden space-y-3">
+        <div id="op-q-text" class="text-sm sm:text-base font-medium text-white leading-relaxed bg-[#040814]/90 p-3.5 rounded-xl border border-slate-800"></div>
+
+        <div id="op-q-img-wrap" class="hidden">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Lampiran Gambar Geometri:</div>
+          <div class="bg-white rounded-xl p-2.5 inline-block border border-[#d4af37]/60">
+            <img id="op-q-img" src="" alt="Preview Gambar Soal" class="max-h-40 w-auto object-contain rounded" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 mb-0.5">
+            🔑 Kunci Jawaban Benar:
+          </div>
+          <div id="op-q-answer" class="text-base sm:text-lg font-extrabold text-emerald-200">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 4: Grid Nomor Soal 1-15 & Reset Semua Pengerjaan Soal -->
     <section class="gold-border-card rounded-2xl p-4 space-y-3">
-      <h2 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#d4af37]">
-        3. Koreksi Manual & Simpan Rekap
-      </h2>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <h3 class="font-cinzel text-sm font-extrabold text-[#f6e27a] tracking-wider uppercase">
+          4. Pilih Nomor Soal (1–15)
+        </h3>
         <button
-          onclick="resetCurrentQuestionStatus()"
-          class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 cursor-pointer"
+          onclick="resetAllQuestionsProgress()"
+          class="px-3 py-1.5 rounded-lg bg-rose-950/90 hover:bg-rose-900 border border-rose-500/60 text-rose-200 font-bold text-[11px] uppercase tracking-wider cursor-pointer"
         >
-          ↺ Reset Status Soal Ini
+          ↻ Reset Semua Soal
         </button>
+      </div>
 
+      <div class="flex items-center gap-2 text-[10px] font-bold">
+        <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Belum</span>
+        <span class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 border border-emerald-500/50">Selesai</span>
+        <span class="px-2 py-0.5 rounded bg-rose-600/30 text-rose-300 border border-rose-500/50">Hangus</span>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-bold text-slate-400 mb-1.5">Ronde 1 • Mudah (+100 / -50)</div>
+        <div id="grid-ronde-1" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-bold text-slate-400 mb-1.5">Ronde 2 • Sedang (+200 / -100)</div>
+        <div id="grid-ronde-2" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-bold text-slate-400 mb-1.5">Ronde 3 • Sulit (+300 / -150)</div>
+        <div id="grid-ronde-3" class="grid grid-cols-5 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Bagian 5: Koreksi Skor & Simpan Rekap -->
+    <section class="gold-border-card rounded-2xl p-4 space-y-3">
+      <h3 class="font-cinzel text-sm font-extrabold text-[#f6e27a] tracking-wider uppercase border-b border-slate-800 pb-2">
+        5. Koreksi Skor &amp; Arsip Hasil
+      </h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <button
-          onclick="toggleSection('manual-score-box')"
-          class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
+          onclick="openScoreModal()"
+          class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs uppercase tracking-wider cursor-pointer"
         >
           ✎ Edit Skor Manual
         </button>
 
         <button
           id="btn-save-rekap"
-          onclick="saveRecapToSheets()"
-          class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#f6e27a] text-[#040814] font-extrabold text-xs shadow cursor-pointer"
+          onclick="saveRekapToSheets()"
+          class="py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:brightness-110 text-white font-extrabold text-xs uppercase tracking-wider shadow cursor-pointer"
         >
           ☁ Simpan Rekap ke Google Sheets
         </button>
       </div>
-
-      <div id="manual-score-box" class="hidden pt-3 border-t border-slate-800 space-y-2.5">
-        <div class="text-[11px] text-slate-400">
-          Sesuaikan skor secara manual jika terjadi koreksi juri:
-        </div>
-        <div id="manual-score-inputs" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <!-- Diisi dinamis oleh JS -->
-        </div>
-      </div>
     </section>
-
   </div>
 
-  <!-- ==================== SCRIPT PANEL OPERATOR ==================== -->
+  <!-- Modal Edit Skor Manual -->
+  <div id="score-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="gold-border-card rounded-3xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-cinzel text-lg font-black text-gold-gradient">EDIT SKOR MANUAL</h3>
+        <button onclick="closeScoreModal()" class="text-slate-400 hover:text-white text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label id="lbl-edit-t1" class="block text-xs font-bold text-slate-300 mb-1">Tim 1</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="adjustModalScore(1, -50)" class="px-3 py-2 rounded-lg bg-rose-900/60 border border-rose-500/40 text-xs font-bold cursor-pointer">-50</button>
+            <input id="input-edit-s1" type="number" class="w-full px-3 py-2 rounded-lg bg-[#040814] border border-slate-700 text-center font-mono-num font-bold" />
+            <button type="button" onclick="adjustModalScore(1, 50)" class="px-3 py-2 rounded-lg bg-emerald-900/60 border border-emerald-500/40 text-xs font-bold cursor-pointer">+50</button>
+          </div>
+        </div>
+
+        <div>
+          <label id="lbl-edit-t2" class="block text-xs font-bold text-slate-300 mb-1">Tim 2</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="adjustModalScore(2, -50)" class="px-3 py-2 rounded-lg bg-rose-900/60 border border-rose-500/40 text-xs font-bold cursor-pointer">-50</button>
+            <input id="input-edit-s2" type="number" class="w-full px-3 py-2 rounded-lg bg-[#040814] border border-slate-700 text-center font-mono-num font-bold" />
+            <button type="button" onclick="adjustModalScore(2, 50)" class="px-3 py-2 rounded-lg bg-emerald-900/60 border border-emerald-500/40 text-xs font-bold cursor-pointer">+50</button>
+          </div>
+        </div>
+
+        <div id="wrap-edit-t3" class="hidden">
+          <label id="lbl-edit-t3" class="block text-xs font-bold text-slate-300 mb-1">Tim 3</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="adjustModalScore(3, -50)" class="px-3 py-2 rounded-lg bg-rose-900/60 border border-rose-500/40 text-xs font-bold cursor-pointer">-50</button>
+            <input id="input-edit-s3" type="number" class="w-full px-3 py-2 rounded-lg bg-[#040814] border border-slate-700 text-center font-mono-num font-bold" />
+            <button type="button" onclick="adjustModalScore(3, 50)" class="px-3 py-2 rounded-lg bg-emerald-900/60 border border-emerald-500/40 text-xs font-bold cursor-pointer">+50</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeScoreModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold cursor-pointer">Batal</button>
+        <button onclick="saveManualScores()" class="px-5 py-2 rounded-xl bg-[#d4af37] text-slate-950 font-extrabold text-xs uppercase cursor-pointer">Simpan Skor</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const DEFAULT_STATE = {
-      sesi_aktif: 'Sesi 1',
-      jumlah_tim: 3,
-      tim1_nama: 'TIM 1',
-      tim1_skor: 0,
-      tim2_nama: 'TIM 2',
-      tim2_skor: 0,
-      tim3_nama: 'TIM 3',
-      tim3_skor: 0,
-      tahap_aktif: 'STANDBY', // STANDBY | PERSIAPAN | ARENA | PILIH_RISIKO | JAWAB_SOAL
-      slot_tim_aktif: 'Tim 1',
-      nomor_soal_aktif: 1,
-      risiko_poin_dipilih: 100,
-      status_soal_json: '{}',
-      timer_mode: 'IDLE',
-      timer_end_timestamp: 0,
-      timer_remaining_sec: 0,
-      feedback_event: ''
-    };
-
-    let state = { ...DEFAULT_STATE };
-    let bankSoal = [];
-    let selectedSlot = 'Tim 1';
-    let selectedNomor = 1;
-    let setupTeamCount = 3;
+    let gameState = createDefaultGameState("Sesi 1");
+    let bankSoalAll = [];
+    let selectedTeamCount = 2;
     let sseSource = null;
-    let setupInitialized = false;
+    let pollTimer = null;
+    let timeoutLock = false;
+    let lastRenderedOpQuestion = "";
 
-    // ==================== 1. AUTENTIKASI KODE AKSES ====================
-    function checkAuth() {
-      const isAuthed = sessionStorage.getItem('g2_operator_authed') === '1';
-      if (isAuthed) {
-        document.getElementById('auth-screen').classList.add('hidden');
-        document.getElementById('operator-app').classList.remove('hidden');
-        initOperatorPanel();
-      }
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const inputVal = document.getElementById('passcode-input').value.trim();
-      if (inputVal === GAME2_CONFIG.OPERATOR_PASSCODE) {
-        sessionStorage.setItem('g2_operator_authed', '1');
-        document.getElementById('auth-error').classList.add('hidden');
-        document.getElementById('auth-screen').classList.add('hidden');
-        document.getElementById('operator-app').classList.remove('hidden');
-        initOperatorPanel();
-      } else {
-        document.getElementById('auth-error').classList.remove('hidden');
-      }
-    }
-
-    function logoutOperator() {
-      sessionStorage.removeItem('g2_operator_authed');
-      location.reload();
-    }
-
-    // ==================== 2. TOAST & UI HELPERS ====================
-    let toastTimeout = null;
     function showToast(msg) {
-      const el = document.getElementById('toast-banner');
+      const el = document.getElementById("toast-banner");
       el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        el.classList.add('hidden');
-      }, 2800);
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
-    function toggleSection(id) {
-      const el = document.getElementById(id);
-      el.classList.toggle('hidden');
+    async function initOperatorPanel() {
+      await refreshBankSoal(false);
+      startFirebaseStream();
+      setInterval(updateOperatorTimerTick, 150);
     }
 
-    function renderKaTeX(el) {
-      if (window.renderMathInElement && el) {
-        renderMathInElement(el, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ],
-          throwOnError: false
-        });
-      }
-    }
-
-    function parseStatusMap() {
-      const raw = state.status_soal_json;
-      if (!raw) return {};
-      if (typeof raw === 'object') return raw;
+    async function refreshBankSoal(notify = false) {
       try {
-        return JSON.parse(raw);
-      } catch {
-        return {};
-      }
-    }
-
-    // ==================== 3. FIREBASE REST & SSE SYNC ====================
-    function getFirebaseUrl() {
-      const base = GAME2_CONFIG.FIREBASE_DB_URL.replace(/\/+$/, '');
-      return `${base}/${GAME2_CONFIG.FIREBASE_NODE}.json`;
-    }
-
-    function setConnBadge(status, label) {
-      const dot = document.getElementById('op-conn-dot');
-      const txt = document.getElementById('op-conn-text');
-      txt.textContent = label;
-      dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
-      if (status === 'online') {
-        dot.classList.add('bg-emerald-400');
-      } else if (status === 'offline') {
-        dot.classList.add('bg-rose-500');
-      } else {
-        dot.classList.add('bg-amber-400', 'animate-pulse');
-      }
-    }
-
-    async function patchFirebase(partialObj) {
-      state = { ...state, ...partialObj };
-      renderAll();
-
-      try {
-        const res = await fetch(getFirebaseUrl(), {
-          method: 'PATCH',
-          body: JSON.stringify(partialObj)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        setConnBadge('online', 'Tersinkronisasi');
-      } catch (err) {
-        setConnBadge('offline', 'Gagal Kirim ke Firebase');
-        showToast('⚠ Koneksi terganggu! Gagal mengirim data ke proyektor.');
-      }
-    }
-
-    async function fetchFirebaseState() {
-      try {
-        const res = await fetch(getFirebaseUrl());
-        const data = await res.json();
-        if (data && typeof data === 'object') {
-          state = { ...DEFAULT_STATE, ...data };
-          selectedSlot = state.slot_tim_aktif || 'Tim 1';
-          selectedNomor = Number(state.nomor_soal_aktif || 1);
-        } else {
-          await patchFirebase(DEFAULT_STATE);
-        }
-
-        if (!setupInitialized) {
-          syncSetupInputsFromState();
-          setupInitialized = true;
-        }
-        setConnBadge('online', 'Live Sync Aktif');
-        renderAll();
-      } catch {
-        setConnBadge('offline', 'Offline / Periksa URL Firebase');
-      }
-    }
-
-    function startSSE() {
-      if (sseSource) sseSource.close();
-      sseSource = new EventSource(getFirebaseUrl());
-
-      sseSource.addEventListener('open', () => {
-        setConnBadge('online', 'Live Sync Aktif');
-      });
-
-      sseSource.addEventListener('put', (e) => {
-        try {
-          const payload = JSON.parse(e.data);
-          if (payload.path === '/' && payload.data) {
-            state = { ...DEFAULT_STATE, ...payload.data };
-            renderAll();
-          } else {
-            fetchFirebaseState();
-          }
-        } catch {
-          fetchFirebaseState();
-        }
-      });
-
-      sseSource.addEventListener('patch', () => {
-        fetchFirebaseState();
-      });
-
-      sseSource.onerror = () => {
-        setConnBadge('reconnecting', 'Menyambung Ulang...');
-      };
-    }
-
-    // ==================== 4. LOAD BANK SOAL GOOGLE SHEETS ====================
-    async function fetchBankSoal(notify = false) {
-      try {
-        const res = await fetch(GAME2_CONFIG.APPS_SCRIPT_URL);
-        const json = await res.json();
-        if (json.status === 'success' && Array.isArray(json.data)) {
-          bankSoal = json.data;
-          localStorage.setItem('g2_bank_soal_cache', JSON.stringify(bankSoal));
-
-          const selectEl = document.getElementById('setup-sesi-select');
-          if (Array.isArray(json.sesi_list) && json.sesi_list.length > 0) {
-            selectEl.innerHTML = json.sesi_list
-              .map((s) => `<option value="${s}">${s}</option>`)
-              .join('');
-            selectEl.value = state.sesi_aktif || json.sesi_list[0];
-          }
-
-          document.getElementById('bank-soal-counter').textContent = `${bankSoal.length} soal dimuat`;
-          renderQuestionPreview();
-          if (notify) showToast(`✔ Berhasil memuat ${bankSoal.length} soal dari Google Sheets.`);
-        } else {
-          throw new Error(json.message || 'Format data tidak valid');
-        }
-      } catch {
-        const cached = localStorage.getItem('g2_bank_soal_cache');
+        const cached = localStorage.getItem(GAME3_CONFIG.STORAGE_KEY_SOAL);
         if (cached) {
-          bankSoal = JSON.parse(cached);
-          document.getElementById('bank-soal-counter').textContent = `${bankSoal.length} soal (cache)`;
-          renderQuestionPreview();
+          bankSoalAll = JSON.parse(cached);
+          populateSessionOptions(bankSoalAll);
         }
-        if (notify) showToast('⚠ Gagal memuat soal dari Google Sheets.');
+      } catch (e) {}
+
+      try {
+        const res = await fetch(`${GAME3_CONFIG.APPS_SCRIPT_URL}?action=getSoal`, { cache: "no-store" });
+        const json = await res.json();
+        if (json.status === "success" && Array.isArray(json.soal)) {
+          bankSoalAll = json.soal;
+          localStorage.setItem(GAME3_CONFIG.STORAGE_KEY_SOAL, JSON.stringify(bankSoalAll));
+          populateSessionOptions(bankSoalAll);
+          lastRenderedOpQuestion = "";
+          renderOperatorUI();
+          if (notify) showToast(`Berhasil memuat ${bankSoalAll.length} soal dari Google Sheets.`);
+        }
+      } catch (err) {
+        if (notify) showToast("Gagal terhubung ke Apps Script, memakai cache lokal.");
       }
     }
 
-    function getQuestion(sesi, slot, nomor) {
-      return bankSoal.find(
-        (q) =>
-          String(q.sesi).trim().toLowerCase() === String(sesi).trim().toLowerCase() &&
-          String(q.slot_tim).trim().toLowerCase() === String(slot).trim().toLowerCase() &&
-          Number(q.nomor_soal) === Number(nomor)
-      ) || null;
+    function populateSessionOptions(soalList) {
+      const select = document.getElementById("setup-sesi");
+      const currentVal = gameState.sesi_aktif || select.value || "Sesi 1";
+      const sessions = [...new Set(soalList.map(s => s.sesi).filter(Boolean))];
+      if (sessions.length === 0) sessions.push("Sesi 1", "Sesi 2");
+
+      select.innerHTML = sessions.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (sessions.includes(currentVal)) select.value = currentVal;
     }
 
-    // ==================== 5. SETUP PERTANDINGAN & NAMA TIM ====================
-    function syncSetupInputsFromState() {
-      setupTeamCount = Number(state.jumlah_tim) === 2 ? 2 : 3;
-      document.getElementById('setup-sesi-input').value = state.sesi_aktif || 'Sesi 1';
-      document.getElementById('setup-t1-nama').value = state.tim1_nama || 'TIM 1';
-      document.getElementById('setup-t2-nama').value = state.tim2_nama || 'TIM 2';
-      document.getElementById('setup-t3-nama').value = state.tim3_nama || 'TIM 3';
-      updateSetupCountButtons();
+    function startFirebaseStream() {
+      if (sseSource) sseSource.close();
+      const url = `${GAME3_CONFIG.FIREBASE_URL}${GAME3_CONFIG.FIREBASE_PATH}.json`;
+
+      try {
+        sseSource = new EventSource(url);
+        sseSource.onopen = () => {
+          setConnBadge(true, "TERHUBUNG • LIVE");
+          if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+          }
+        };
+
+        sseSource.addEventListener("put", (ev) => {
+          const payload = JSON.parse(ev.data);
+          if (payload.path === "/") {
+            if (payload.data && typeof payload.data === "object") {
+              syncStateFromServer({ ...createDefaultGameState(), ...payload.data });
+            } else {
+              const def = createDefaultGameState("Sesi 1");
+              writeFirebasePut(def);
+              syncStateFromServer(def);
+            }
+          } else {
+            const key = payload.path.replace(/^\//, "");
+            syncStateFromServer({ ...gameState, [key]: payload.data });
+          }
+        });
+
+        sseSource.addEventListener("patch", (ev) => {
+          const payload = JSON.parse(ev.data);
+          if (payload.data && typeof payload.data === "object") {
+            syncStateFromServer({ ...gameState, ...payload.data });
+          }
+        });
+
+        sseSource.onerror = () => {
+          setConnBadge(false, "RECONNECTING...");
+          if (!pollTimer) {
+            pollTimer = setInterval(async () => {
+              try {
+                const r = await fetch(url, { cache: "no-store" });
+                const d = await r.json();
+                if (d) {
+                  syncStateFromServer({ ...createDefaultGameState(), ...d });
+                  setConnBadge(true, "TERHUBUNG • POLLING");
+                }
+              } catch (e) {}
+            }, 3000);
+          }
+        };
+      } catch (e) {
+        setConnBadge(false, "OFFLINE");
+      }
+    }
+
+    function setConnBadge(ok, text) {
+      const dot = document.getElementById("op-conn-dot");
+      const lbl = document.getElementById("op-conn-label");
+      lbl.textContent = text;
+      dot.className = ok
+        ? "w-2.5 h-2.5 rounded-full bg-emerald-400"
+        : "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
+    }
+
+    async function writeFirebasePut(fullObj) {
+      await fetch(`${GAME3_CONFIG.FIREBASE_URL}${GAME3_CONFIG.FIREBASE_PATH}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fullObj)
+      });
+    }
+
+    async function patchFirebase(patchObj) {
+      gameState = { ...gameState, ...patchObj };
+      timeoutLock = false;
+      renderOperatorUI();
+      try {
+        await fetch(`${GAME3_CONFIG.FIREBASE_URL}${GAME3_CONFIG.FIREBASE_PATH}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patchObj)
+        });
+      } catch (e) {
+        showToast("Gagal mengirim update ke Firebase!");
+      }
+    }
+
+    function syncStateFromServer(newState) {
+      gameState = newState;
+      timeoutLock = false;
+
+      const activeEl = document.activeElement;
+      if (activeEl?.id !== "setup-sesi") {
+        const sel = document.getElementById("setup-sesi");
+        if ([...sel.options].some(o => o.value === gameState.sesi_aktif)) {
+          sel.value = gameState.sesi_aktif;
+        }
+      }
+      if (activeEl?.id !== "setup-tim1") document.getElementById("setup-tim1").value = gameState.tim1_nama || "";
+      if (activeEl?.id !== "setup-tim2") document.getElementById("setup-tim2").value = gameState.tim2_nama || "";
+      if (activeEl?.id !== "setup-tim3") document.getElementById("setup-tim3").value = gameState.tim3_nama || "";
+
+      setSetupTeamCount(Number(gameState.jumlah_tim) === 3 ? 3 : 2);
+      renderOperatorUI();
+    }
+
+    function toggleSetupDrawer() {
+      document.getElementById("setup-section").classList.toggle("hidden");
     }
 
     function setSetupTeamCount(count) {
-      setupTeamCount = count === 2 ? 2 : 3;
-      updateSetupCountButtons();
-    }
+      selectedTeamCount = count === 3 ? 3 : 2;
+      const btn2 = document.getElementById("btn-mode-2tim");
+      const btn3 = document.getElementById("btn-mode-3tim");
+      const wrap3 = document.getElementById("wrap-setup-tim3");
 
-    function updateSetupCountButtons() {
-      const btn2 = document.getElementById('btn-count-2');
-      const btn3 = document.getElementById('btn-count-3');
-      const t3Wrap = document.getElementById('setup-t3-wrap');
-
-      if (setupTeamCount === 2) {
-        btn2.className = 'py-2 rounded-xl border border-[#f6e27a] bg-[#d4af37]/25 text-[#f6e27a] text-xs font-extrabold cursor-pointer';
-        btn3.className = 'py-2 rounded-xl border border-slate-700 bg-[#040814] text-slate-400 text-xs font-bold cursor-pointer';
-        t3Wrap.classList.add('opacity-40');
+      if (selectedTeamCount === 3) {
+        btn3.className = "py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-[#d4af37] text-slate-950";
+        btn2.className = "py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer text-slate-400 hover:text-white";
+        wrap3.classList.remove("hidden");
       } else {
-        btn3.className = 'py-2 rounded-xl border border-[#f6e27a] bg-[#d4af37]/25 text-[#f6e27a] text-xs font-extrabold cursor-pointer';
-        btn2.className = 'py-2 rounded-xl border border-slate-700 bg-[#040814] text-slate-400 text-xs font-bold cursor-pointer';
-        t3Wrap.classList.remove('opacity-40');
+        btn2.className = "py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-[#d4af37] text-slate-950";
+        btn3.className = "py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer text-slate-400 hover:text-white";
+        wrap3.classList.add("hidden");
       }
     }
 
-    function applyPreset(presetKey) {
-      const preset = GAME2_CONFIG.PRESETS[presetKey];
-      if (!preset) return;
-      document.getElementById('setup-sesi-input').value = preset.sesi;
-      document.getElementById('setup-t1-nama').value = preset.tim1_nama;
-      document.getElementById('setup-t2-nama').value = preset.tim2_nama;
-      document.getElementById('setup-t3-nama').value = preset.tim3_nama;
-      setSetupTeamCount(preset.jumlah_tim);
-      showToast(`Preset "${preset.label}" diisi. Tekan Terapkan / Simpan.`);
-    }
-
-    async function saveTeamSettingsOnly() {
-      const sesi = document.getElementById('setup-sesi-input').value.trim() || 'Sesi 1';
-      const t1 = document.getElementById('setup-t1-nama').value.trim() || 'TIM 1';
-      const t2 = document.getElementById('setup-t2-nama').value.trim() || 'TIM 2';
-      const t3 = document.getElementById('setup-t3-nama').value.trim() || 'TIM 3';
-
-      if (setupTeamCount === 2 && selectedSlot === 'Tim 3') {
-        selectedSlot = 'Tim 1';
-      }
+    async function applyTeamNamesOnly() {
+      const sesi = document.getElementById("setup-sesi").value || "Sesi 1";
+      const t1 = document.getElementById("setup-tim1").value.trim() || "TIM ALPHA";
+      const t2 = document.getElementById("setup-tim2").value.trim() || "TIM BETA";
+      const t3 = document.getElementById("setup-tim3").value.trim() || "TIM GAMMA";
 
       await patchFirebase({
         sesi_aktif: sesi,
-        jumlah_tim: setupTeamCount,
+        jumlah_tim: selectedTeamCount,
         tim1_nama: t1,
         tim2_nama: t2,
-        tim3_nama: t3,
-        slot_tim_aktif: selectedSlot
+        tim3_nama: t3
       });
-      showToast('✔ Nama tim & pengaturan diperbarui tanpa mereset skor.');
+      lastRenderedOpQuestion = "";
+      renderOperatorUI();
+      showToast("Nama tim & sesi diperbarui tanpa mengubah skor.");
     }
 
-    async function applyAndResetMatch() {
-      if (!confirm('Mulai pertandingan baru? Skor seluruh tim akan di-reset ke 0 dan status soal dikosongkan.')) {
-        return;
+    async function applyAndResetBoard() {
+      const sesi = document.getElementById("setup-sesi").value || "Sesi 1";
+      const ok = confirm(`Reset seluruh skor menjadi 0 dan mulai pertandingan baru untuk "${sesi}" (${selectedTeamCount} Tim)?`);
+      if (!ok) return;
+
+      const fresh = createDefaultGameState(sesi);
+      fresh.jumlah_tim = selectedTeamCount;
+      fresh.tim1_nama = document.getElementById("setup-tim1").value.trim() || "TIM ALPHA";
+      fresh.tim2_nama = document.getElementById("setup-tim2").value.trim() || "TIM BETA";
+      fresh.tim3_nama = document.getElementById("setup-tim3").value.trim() || "TIM GAMMA";
+
+      await writeFirebasePut(fresh);
+      syncStateFromServer(fresh);
+      lastRenderedOpQuestion = "";
+      renderOperatorUI();
+      showToast(`Papan direset untuk ${sesi} (${selectedTeamCount} Tim)!`);
+    }
+
+    function getQuestionData(sesi, nomor) {
+      const sTarget = String(sesi || "Sesi 1").trim().toLowerCase();
+      const nTarget = Number(nomor);
+      const found = bankSoalAll.find(
+        item => String(item.sesi).trim().toLowerCase() === sTarget && Number(item.nomor_soal) === nTarget
+      );
+      const meta = getRoundMeta(nTarget);
+
+      if (found) {
+        return {
+          ...meta,
+          ...found,
+          poin_benar: found.poin_benar || meta.poin_benar,
+          poin_salah: found.poin_salah || meta.poin_salah
+        };
       }
-      const sesi = document.getElementById('setup-sesi-input').value.trim() || 'Sesi 1';
-      const t1 = document.getElementById('setup-t1-nama').value.trim() || 'TIM 1';
-      const t2 = document.getElementById('setup-t2-nama').value.trim() || 'TIM 2';
-      const t3 = document.getElementById('setup-t3-nama').value.trim() || 'TIM 3';
-
-      selectedSlot = 'Tim 1';
-      selectedNomor = 1;
-
-      await patchFirebase({
-        sesi_aktif: sesi,
-        jumlah_tim: setupTeamCount,
-        tim1_nama: t1,
-        tim1_skor: 0,
-        tim2_nama: t2,
-        tim2_skor: 0,
-        tim3_nama: t3,
-        tim3_skor: 0,
-        tahap_aktif: 'STANDBY',
-        slot_tim_aktif: 'Tim 1',
-        nomor_soal_aktif: 1,
-        risiko_poin_dipilih: 100,
-        status_soal_json: '{}',
-        timer_mode: 'IDLE',
-        timer_end_timestamp: 0,
-        timer_remaining_sec: 0
-      });
-
-      document.getElementById('setup-drawer').classList.add('hidden');
-      showToast('🔄 Papan pertandingan baru siap dimulai!');
-    }
-
-    // ==================== 6. KONTROL 3 FASE & ALUR GAMEPLAY ====================
-    async function setScreenPhase(phaseName) {
-      await patchFirebase({
-        tahap_aktif: phaseName,
-        slot_tim_aktif: selectedSlot,
-        nomor_soal_aktif: selectedNomor,
-        timer_mode: 'IDLE',
-        timer_end_timestamp: 0,
-        timer_remaining_sec: 0
-      });
-
-      const labelMap = {
-        STANDBY: '🌌 Fase Standby (Quantum Rush)',
-        PERSIAPAN: '⚡ Fase Persiapan',
-        ARENA: '🏟 Fase Arena'
+      return {
+        sesi: sesi || "Sesi 1",
+        nomor_soal: nTarget,
+        ronde: meta.ronde,
+        poin_benar: meta.poin_benar,
+        poin_salah: meta.poin_salah,
+        pertanyaan: `Soal #${nTarget} (${sesi}) belum diisi di Bank_Soal_G3.`,
+        gambar_url: "",
+        jawaban_benar: "-"
       };
-      showToast(`Layar proyektor berpindah ke ${labelMap[phaseName] || phaseName}.`);
     }
 
-    function selectTeamSlot(slot) {
-      selectedSlot = slot;
-      if (state.tahap_aktif === 'ARENA') {
-        patchFirebase({ slot_tim_aktif: selectedSlot, nomor_soal_aktif: selectedNomor });
-      } else {
-        renderAll();
+    function parseRiwayat() {
+      try {
+        const parsed = JSON.parse(gameState.riwayat_soal_json || "{}");
+        return { ...createDefaultRiwayat(), ...parsed };
+      } catch (e) {
+        return createDefaultRiwayat();
       }
     }
 
-    function selectQuestionNumber(nomor) {
-      selectedNomor = nomor;
-      if (state.tahap_aktif === 'ARENA') {
-        patchFirebase({ slot_tim_aktif: selectedSlot, nomor_soal_aktif: selectedNomor });
-      } else {
-        renderAll();
-      }
-    }
-
-    async function startStageRisiko() {
+    // ---------------------------------------------------------
+    // KONTROL FASE PERSIAPAN, ARENA (1-2-3), & SOAL (1-2-3)
+    // ---------------------------------------------------------
+    async function setPreparationScreen() {
       await patchFirebase({
-        tahap_aktif: 'PILIH_RISIKO',
-        slot_tim_aktif: selectedSlot,
-        nomor_soal_aktif: selectedNomor,
-        timer_mode: 'RUNNING',
-        timer_end_timestamp: Date.now() + 10000,
-        timer_remaining_sec: 10
+        nomor_soal_aktif: 0,
+        status_soal: "PERSIAPAN",
+        tim_penekan_bel: 0,
+        timer_mode: "NONE",
+        timer_end_timestamp: 0
       });
-      showToast(`Topik ${selectedSlot} Soal ${selectedNomor} ditampilkan (10 detik).`);
+      showToast("Layar proyektor menampilkan: FASE PERSIAPAN");
     }
 
-    async function selectRiskPoints(points) {
+    async function triggerArenaCountdown() {
+      const endTs = Date.now() + 3000;
       await patchFirebase({
-        risiko_poin_dipilih: points,
-        slot_tim_aktif: selectedSlot,
-        nomor_soal_aktif: selectedNomor
+        nomor_soal_aktif: 0,
+        status_soal: "COUNTDOWN_ARENA",
+        tim_penekan_bel: 0,
+        timer_mode: "COUNTDOWN_3",
+        timer_end_timestamp: endTs
       });
-      showToast(`🔒 Risiko dikunci pada ${points} POIN.`);
     }
 
-    async function startStageSoal() {
-      const risiko = Number(state.risiko_poin_dipilih || 100);
+    async function selectQuestion(nomor) {
+      const endTs = Date.now() + 3000;
       await patchFirebase({
-        tahap_aktif: 'JAWAB_SOAL',
-        slot_tim_aktif: selectedSlot,
-        nomor_soal_aktif: selectedNomor,
-        risiko_poin_dipilih: risiko,
-        timer_mode: 'RUNNING',
-        timer_end_timestamp: Date.now() + 30000,
-        timer_remaining_sec: 30
+        nomor_soal_aktif: Number(nomor),
+        status_soal: "COUNTDOWN_SOAL",
+        tim_penekan_bel: 0,
+        timer_mode: "COUNTDOWN_3",
+        timer_end_timestamp: endTs
       });
-      showToast(`📖 Soal dibuka! Timer 30 detik berjalan (Risiko ${risiko} Poin).`);
     }
 
-    async function togglePauseTimer() {
-      if (state.timer_mode === 'RUNNING') {
-        const rem = Math.max(0, Math.ceil((Number(state.timer_end_timestamp) - Date.now()) / 1000));
-        await patchFirebase({
-          timer_mode: 'PAUSED',
-          timer_remaining_sec: rem,
-          timer_end_timestamp: 0
-        });
-      } else if (state.timer_mode === 'PAUSED') {
-        const rem = Math.max(1, Number(state.timer_remaining_sec || 10));
-        await patchFirebase({
-          timer_mode: 'RUNNING',
-          timer_end_timestamp: Date.now() + rem * 1000
-        });
-      }
-    }
-
-    async function stopTimerOnly() {
+    async function triggerTeamBuzzer(teamNum) {
+      if (gameState.status_soal !== "REBUTAN") return;
+      const endTs = Date.now() + GAME3_CONFIG.DURASI_JAWAB_DETIK * 1000;
       await patchFirebase({
-        timer_mode: 'IDLE',
-        timer_end_timestamp: 0,
-        timer_remaining_sec: 0
+        status_soal: "MENJAWAB",
+        tim_penekan_bel: Number(teamNum),
+        timer_mode: "JAWAB_10",
+        timer_end_timestamp: endTs
       });
+    }
+
+    async function cancelBuzzer() {
+      if (gameState.status_soal !== "MENJAWAB") return;
+      const endTs = Date.now() + GAME3_CONFIG.DURASI_REBUTAN_DETIK * 1000;
+      await patchFirebase({
+        status_soal: "REBUTAN",
+        tim_penekan_bel: 0,
+        timer_mode: "REBUTAN_60",
+        timer_end_timestamp: endTs
+      });
+      showToast("Bel dibatalkan — kembali ke Fase Rebutan 60 detik.");
     }
 
     async function judgeAnswer(isCorrect) {
-      const risiko = Number(state.risiko_poin_dipilih || 100);
-      const delta = isCorrect ? risiko : -100;
+      const nomor = Number(gameState.nomor_soal_aktif) || 0;
+      const timBel = Number(gameState.tim_penekan_bel) || 0;
+      if (nomor < 1) return;
 
-      let t1Skor = Number(state.tim1_skor || 0);
-      let t2Skor = Number(state.tim2_skor || 0);
-      let t3Skor = Number(state.tim3_skor || 0);
-      let teamName = state.tim1_nama || 'TIM 1';
+      const qData = getQuestionData(gameState.sesi_aktif, nomor);
+      const riwayat = parseRiwayat();
+      const patch = {
+        timer_mode: "NONE",
+        timer_end_timestamp: 0
+      };
 
-      if (selectedSlot === 'Tim 1') {
-        t1Skor += delta;
-        teamName = state.tim1_nama || 'TIM 1';
-      } else if (selectedSlot === 'Tim 2') {
-        t2Skor += delta;
-        teamName = state.tim2_nama || 'TIM 2';
-      } else if (selectedSlot === 'Tim 3') {
-        t3Skor += delta;
-        teamName = state.tim3_nama || 'TIM 3';
+      if (isCorrect) {
+        if (timBel === 1) patch.tim1_skor = (Number(gameState.tim1_skor) || 0) + Number(qData.poin_benar);
+        if (timBel === 2) patch.tim2_skor = (Number(gameState.tim2_skor) || 0) + Number(qData.poin_benar);
+        if (timBel === 3) patch.tim3_skor = (Number(gameState.tim3_skor) || 0) + Number(qData.poin_benar);
+        riwayat[String(nomor)] = "SELESAI";
+        patch.status_soal = "SELESAI";
+      } else {
+        const penalty = -Math.abs(Number(qData.poin_salah));
+        if (timBel === 1) patch.tim1_skor = (Number(gameState.tim1_skor) || 0) + penalty;
+        if (timBel === 2) patch.tim2_skor = (Number(gameState.tim2_skor) || 0) + penalty;
+        if (timBel === 3) patch.tim3_skor = (Number(gameState.tim3_skor) || 0) + penalty;
+        riwayat[String(nomor)] = "HANGUS";
+        patch.status_soal = "HANGUS";
       }
 
-      const statusMap = parseStatusMap();
-      statusMap[`${selectedSlot}_${selectedNomor}`] = isCorrect ? 'benar' : 'salah';
+      patch.riwayat_soal_json = JSON.stringify(riwayat);
+      await patchFirebase(patch);
+    }
 
-      const feedbackPayload = JSON.stringify({
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        type: isCorrect ? 'BENAR' : 'SALAH',
-        teamName: teamName,
-        delta: delta
-      });
+    async function forfeitQuestionNoBuzzer() {
+      const nomor = Number(gameState.nomor_soal_aktif) || 0;
+      if (nomor < 1 || gameState.status_soal !== "REBUTAN") return;
+
+      const riwayat = parseRiwayat();
+      riwayat[String(nomor)] = "HANGUS";
 
       await patchFirebase({
-        tim1_skor: t1Skor,
-        tim2_skor: t2Skor,
-        tim3_skor: t3Skor,
-        status_soal_json: JSON.stringify(statusMap),
-        tahap_aktif: 'ARENA',
-        timer_mode: 'IDLE',
+        status_soal: "HANGUS",
+        tim_penekan_bel: 0,
+        timer_mode: "NONE",
         timer_end_timestamp: 0,
-        timer_remaining_sec: 0,
-        feedback_event: feedbackPayload
+        riwayat_soal_json: JSON.stringify(riwayat)
       });
-
-      showToast(
-        isCorrect
-          ? `✔ BENAR! ${teamName} +${risiko} Poin`
-          : `✖ SALAH! ${teamName} -100 Poin`
-      );
+      showToast(`Soal #${nomor} dihanguskan tanpa pengurangan poin.`);
     }
 
-    async function resetCurrentQuestionStatus() {
-      const statusMap = parseStatusMap();
-      delete statusMap[`${selectedSlot}_${selectedNomor}`];
+    async function resetCurrentQuestion() {
+      const nomor = Number(gameState.nomor_soal_aktif) || 0;
+      if (nomor < 1) return;
+
+      const riwayat = parseRiwayat();
+      riwayat[String(nomor)] = "BELUM";
+      const endTs = Date.now() + 3000;
+
       await patchFirebase({
-        status_soal_json: JSON.stringify(statusMap)
+        status_soal: "COUNTDOWN_SOAL",
+        tim_penekan_bel: 0,
+        timer_mode: "COUNTDOWN_3",
+        timer_end_timestamp: endTs,
+        riwayat_soal_json: JSON.stringify(riwayat)
       });
-      showToast(`Status ${selectedSlot} Soal ${selectedNomor} di-reset.`);
+      showToast(`Soal #${nomor} direset (hitungan 1-2-3 dimulai).`);
     }
 
-    async function adjustManualScore(teamIdx, deltaOrExact, isExact = false) {
-      const key = `tim${teamIdx}_skor`;
-      const current = Number(state[key] || 0);
-      const nextVal = isExact ? Number(deltaOrExact) : current + Number(deltaOrExact);
-      await patchFirebase({ [key]: nextVal });
-      showToast(`Skor Tim ${teamIdx} diperbarui menjadi ${nextVal}.`);
-    }
+    async function resetAllQuestionsProgress() {
+      const ok = confirm("Reset status pengerjaan SEMUA 15 soal menjadi BELUM? (Skor & nama tim tetap dipertahankan)");
+      if (!ok) return;
 
-    // ==================== 7. SIMPAN REKAP SKOR KE GOOGLE SHEETS ====================
-    async function saveRecapToSheets() {
-      const btn = document.getElementById('btn-save-rekap');
-      btn.disabled = true;
-      btn.textContent = '⏳ Menyimpan...';
-
-      const payload = {
-        sesi: state.sesi_aktif || 'Sesi 1',
-        jumlah_tim: Number(state.jumlah_tim) === 2 ? 2 : 3,
-        tim1_nama: state.tim1_nama || 'TIM 1',
-        tim1_skor: Number(state.tim1_skor || 0),
-        tim2_nama: state.tim2_nama || 'TIM 2',
-        tim2_skor: Number(state.tim2_skor || 0),
-        tim3_nama: state.tim3_nama || 'TIM 3',
-        tim3_skor: Number(state.tim3_skor || 0)
-      };
-
-      try {
-        const res = await fetch(GAME2_CONFIG.APPS_SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (json.status === 'success') {
-          showToast(`☁ Rekap tersimpan! Pemenang: ${json.pemenang}`);
-        } else {
-          throw new Error(json.message || 'Gagal menyimpan');
-        }
-      } catch {
-        showToast('⚠ Gagal menyimpan rekap ke Google Sheets.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '☁ Simpan Rekap ke Google Sheets';
-      }
-    }
-
-    // ==================== 8. RENDER UI OPERATOR ====================
-    function renderAll() {
-      const jumlahTim = Number(state.jumlah_tim) === 2 ? 2 : 3;
-      const tahap = state.tahap_aktif || 'STANDBY';
-      const isArenaMode = tahap === 'ARENA' || tahap === 'PILIH_RISIKO' || tahap === 'JAWAB_SOAL';
-
-      document.getElementById('op-header-sesi').textContent = (state.sesi_aktif || 'Sesi 1').toUpperCase();
-      document.getElementById('op-stage-label').textContent = tahap;
-
-      // Update Indikator 3 Fase Layar
-      const activePhaseKey = isArenaMode ? 'ARENA' : tahap;
-      const phaseNames = {
-        STANDBY: 'Aktif: Fase Standby',
-        PERSIAPAN: 'Aktif: Fase Persiapan',
-        ARENA: 'Aktif: Fase Arena'
-      };
-      document.getElementById('active-phase-badge').textContent = phaseNames[activePhaseKey] || 'Aktif: Fase Standby';
-
-      ['STANDBY', 'PERSIAPAN', 'ARENA'].forEach((pKey) => {
-        const btn = document.getElementById(`btn-phase-${pKey}`);
-        if (!btn) return;
-        if (activePhaseKey === pKey) {
-          btn.className = 'py-3 px-2 rounded-xl border-2 border-[#f6e27a] bg-gradient-to-b from-[#292008] to-[#121629] text-[#f6e27a] text-center shadow-[0_0_20px_rgba(212,175,55,0.28)] transition cursor-pointer';
-        } else {
-          btn.className = 'py-3 px-2 rounded-xl border-2 border-slate-800 bg-[#040814]/90 text-slate-400 hover:border-slate-600 text-center transition cursor-pointer';
-        }
+      await patchFirebase({
+        nomor_soal_aktif: 0,
+        status_soal: "STANDBY",
+        tim_penekan_bel: 0,
+        timer_mode: "NONE",
+        timer_end_timestamp: 0,
+        riwayat_soal_json: JSON.stringify(createDefaultRiwayat())
       });
-
-      // Scoreboard Cards
-      const sbEl = document.getElementById('op-scoreboard');
-      sbEl.className = jumlahTim === 2 ? 'grid grid-cols-2 gap-2.5' : 'grid grid-cols-1 sm:grid-cols-3 gap-2.5';
-      let sbHtml = '';
-      for (let i = 1; i <= jumlahTim; i++) {
-        const slot = `Tim ${i}`;
-        const nama = state[`tim${i}_nama`] || slot;
-        const skor = Number(state[`tim${i}_skor`] || 0);
-        const isActiveTurn = isArenaMode && state.slot_tim_aktif === slot;
-
-        sbHtml += `
-          <div class="rounded-xl p-3 bg-[#040814]/90 border ${isActiveTurn ? 'border-[#f6e27a] shadow-[0_0_15px_rgba(212,175,55,0.25)]' : 'border-slate-800'} flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-[10px] font-bold text-[#d4af37] uppercase">${slot} ${isActiveTurn ? '• AKTIF' : ''}</div>
-              <div class="font-bold text-sm text-white truncate">${nama}</div>
-            </div>
-            <div class="font-mono-tabular font-black text-xl sm:text-2xl text-gold-gradient">
-              ${skor.toLocaleString('id-ID')}
-            </div>
-          </div>
-        `;
-      }
-      sbEl.innerHTML = sbHtml;
-
-      // Slot Team Tabs
-      const tabsEl = document.getElementById('slot-tabs');
-      tabsEl.className = jumlahTim === 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2';
-      let tabsHtml = '';
-      for (let i = 1; i <= jumlahTim; i++) {
-        const slot = `Tim ${i}`;
-        const nama = state[`tim${i}_nama`] || slot;
-        const isSel = selectedSlot === slot;
-        tabsHtml += `
-          <button
-            onclick="selectTeamSlot('${slot}')"
-            class="py-2.5 px-2 rounded-xl border text-center transition cursor-pointer ${
-              isSel
-                ? 'bg-gradient-to-r from-[#d4af37] to-[#f6e27a] border-[#f6e27a] text-[#040814] font-extrabold shadow'
-                : 'bg-[#040814] border-slate-700 text-slate-300 font-bold hover:border-[#d4af37]/50'
-            }"
-          >
-            <div class="text-[10px] uppercase opacity-80">${slot}</div>
-            <div class="text-xs sm:text-sm truncate">${nama}</div>
-          </button>
-        `;
-      }
-      tabsEl.innerHTML = tabsHtml;
-
-      // Grid Soal 1 - 5
-      const statusMap = parseStatusMap();
-      const gridEl = document.getElementById('question-grid');
-      let gridHtml = '';
-      for (let q = 1; q <= 5; q++) {
-        const st = statusMap[`${selectedSlot}_${q}`] || 'belum';
-        const isSel = selectedNomor === q;
-
-        let btnStyle = 'bg-[#040814] border-slate-700 text-slate-200';
-        if (st === 'benar') {
-          btnStyle = 'bg-emerald-950/80 border-emerald-500 text-emerald-300';
-        } else if (st === 'salah') {
-          btnStyle = 'bg-rose-950/80 border-rose-500 text-rose-300';
-        }
-        if (isSel) {
-          btnStyle += ' ring-2 ring-[#f6e27a] scale-[1.03] font-black';
-        }
-
-        gridHtml += `
-          <button
-            onclick="selectQuestionNumber(${q})"
-            class="py-3 rounded-xl border font-mono-tabular text-base font-bold transition cursor-pointer ${btnStyle}"
-          >
-            ${q}
-          </button>
-        `;
-      }
-      gridEl.innerHTML = gridHtml;
-
-      // Tombol Risiko & Penilaian
-      const currentRisk = Number(state.risiko_poin_dipilih || 100);
-      document.getElementById('locked-risk-indicator').textContent = `Terkunci: ${currentRisk} Poin`;
-      document.getElementById('btn-judge-benar').textContent = `✔ BENAR (+${currentRisk})`;
-
-      [100, 200, 300].forEach((val) => {
-        const btn = document.getElementById(`btn-risk-${val}`);
-        if (currentRisk === val) {
-          btn.className = 'py-3.5 rounded-xl border-2 border-[#f6e27a] bg-[#d4af37]/25 text-[#f6e27a] font-mono-tabular font-black text-base sm:text-lg shadow-[0_0_18px_rgba(212,175,55,0.3)] cursor-pointer';
-        } else {
-          btn.className = 'py-3.5 rounded-xl border-2 border-slate-700 bg-[#040814] text-slate-400 hover:border-slate-500 font-mono-tabular font-bold text-base sm:text-lg cursor-pointer';
-        }
-      });
-
-      // Manual Score Editor
-      const manualBox = document.getElementById('manual-score-inputs');
-      manualBox.className = jumlahTim === 2 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'grid grid-cols-1 sm:grid-cols-3 gap-2.5';
-      let manualHtml = '';
-      for (let i = 1; i <= jumlahTim; i++) {
-        const nama = state[`tim${i}_nama`] || `Tim ${i}`;
-        const skor = Number(state[`tim${i}_skor`] || 0);
-        manualHtml += `
-          <div class="rounded-xl bg-[#040814] border border-slate-800 p-2.5 space-y-2">
-            <div class="text-xs font-bold text-white truncate">${nama}</div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="adjustManualScore(${i}, -100)" class="px-2.5 py-1.5 rounded-lg bg-rose-950 border border-rose-700 text-rose-300 font-mono-tabular text-xs font-bold cursor-pointer">-100</button>
-              <input
-                type="number"
-                value="${skor}"
-                onchange="adjustManualScore(${i}, this.value, true)"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono-tabular text-xs font-bold text-white"
-              />
-              <button onclick="adjustManualScore(${i}, 100)" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-emerald-700 text-emerald-300 font-mono-tabular text-xs font-bold cursor-pointer">+100</button>
-            </div>
-          </div>
-        `;
-      }
-      manualBox.innerHTML = manualHtml;
-
-      renderQuestionPreview();
+      showToast("Semua pengerjaan soal (1–15) berhasil direset!");
     }
 
-    function renderQuestionPreview() {
-      const sesi = state.sesi_aktif || 'Sesi 1';
-      const qObj = getQuestion(sesi, selectedSlot, selectedNomor);
+    async function setStandbyScreen() {
+      await patchFirebase({
+        nomor_soal_aktif: 0,
+        status_soal: "STANDBY",
+        tim_penekan_bel: 0,
+        timer_mode: "NONE",
+        timer_end_timestamp: 0
+      });
+    }
 
-      document.getElementById('preview-meta').textContent = `${sesi} • ${selectedSlot} • Soal ${selectedNomor}`;
-      const topikEl = document.getElementById('preview-topik');
-      const tanyaEl = document.getElementById('preview-pertanyaan');
-      const jawabEl = document.getElementById('preview-jawaban');
-      const imgBox = document.getElementById('preview-img-box');
-      const imgEl = document.getElementById('preview-img-el');
+    // ---------------------------------------------------------
+    // TIMER REALTIME (COUNTDOWN 1-2-3, REBUTAN 60D, JAWAB 10D)
+    // Waktu habis berhenti di 00 & menunggu konfirmasi operator
+    // ---------------------------------------------------------
+    function updateOperatorTimerTick() {
+      const mode = gameState.timer_mode || "NONE";
+      const endTs = Number(gameState.timer_end_timestamp) || 0;
+      const disp = document.getElementById("op-timer-display");
+      const modeLbl = document.getElementById("op-timer-mode");
 
-      if (!qObj) {
-        topikEl.textContent = 'Soal belum tersedia di Google Sheets';
-        tanyaEl.textContent = `Pastikan baris untuk ${sesi} | ${selectedSlot} | Nomor ${selectedNomor} sudah diisi pada tab Bank_Soal_G2.`;
-        jawabEl.textContent = '-';
-        imgBox.classList.add('hidden');
+      if (mode === "NONE" || endTs <= 0) {
+        disp.textContent = "--";
+        disp.classList.remove("timer-urgent");
+        modeLbl.textContent = "TIMER";
         return;
       }
 
-      topikEl.textContent = qObj.topik || '-';
-      tanyaEl.innerHTML = (qObj.pertanyaan || '-').replace(/\n/g, '<br/>');
-      jawabEl.innerHTML = (qObj.jawaban_benar || '-').replace(/\n/g, '<br/>');
+      const diffMs = endTs - Date.now();
 
-      const directImg = qObj.gambar_url ? convertGDriveUrl(qObj.gambar_url) : '';
-      if (directImg) {
-        imgBox.classList.remove('hidden');
-        imgEl.src = directImg;
-      } else {
-        imgBox.classList.add('hidden');
-        imgEl.src = '';
+      // Mode Hitungan 1, 2, 3 (3 detik)
+      if (mode === "COUNTDOWN_3") {
+        modeLbl.textContent = "HITUNGAN";
+        const elapsedMs = Math.max(0, 3000 - diffMs);
+        const step = Math.min(3, Math.floor(elapsedMs / 1000) + 1);
+        disp.textContent = String(step);
+        disp.classList.add("timer-urgent");
+
+        if (diffMs <= 0 && !timeoutLock) {
+          timeoutLock = true;
+          if (gameState.status_soal === "COUNTDOWN_ARENA") {
+            patchFirebase({
+              status_soal: "STANDBY",
+              timer_mode: "NONE",
+              timer_end_timestamp: 0
+            });
+          } else if (gameState.status_soal === "COUNTDOWN_SOAL") {
+            patchFirebase({
+              status_soal: "REBUTAN",
+              timer_mode: "REBUTAN_60",
+              timer_end_timestamp: Date.now() + GAME3_CONFIG.DURASI_REBUTAN_DETIK * 1000
+            });
+          }
+        }
+        return;
       }
 
-      renderKaTeX(topikEl);
-      renderKaTeX(tanyaEl);
-      renderKaTeX(jawabEl);
-    }
+      modeLbl.textContent = mode === "JAWAB_10" ? "JAWAB (10D)" : "REBUTAN (60D)";
+      const remSec = Math.max(0, Math.ceil(diffMs / 1000));
+      disp.textContent = String(remSec).padStart(2, "0");
 
-    // ==================== 9. LOOP TIMER MONITOR OPERATOR ====================
-    function startOperatorTimerLoop() {
-      setInterval(() => {
-        const disp = document.getElementById('op-timer-display');
-        const statusTxt = document.getElementById('op-timer-status');
-        const waitBanner = document.getElementById('op-waiting-confirm-banner');
-        const mode = state.timer_mode || 'IDLE';
-        const endTs = Number(state.timer_end_timestamp || 0);
-        const tahap = state.tahap_aktif || 'STANDBY';
+      const urgentLimit = mode === "JAWAB_10" ? 3 : 10;
+      if (remSec <= urgentLimit) {
+        disp.classList.add("timer-urgent");
+      } else {
+        disp.classList.remove("timer-urgent");
+      }
 
-        if (mode === 'RUNNING' && endTs > 0) {
-          const sec = Math.max(0, Math.ceil((endTs - Date.now()) / 1000));
-          disp.textContent = String(sec).padStart(2, '0');
-
-          if (sec === 0) {
-            statusTxt.textContent = 'Menunggu Konfirmasi';
-            disp.classList.remove('text-gold-gradient');
-            disp.classList.add('timer-urgent');
-            if (waitBanner && (tahap === 'JAWAB_SOAL' || tahap === 'PILIH_RISIKO')) {
-              waitBanner.classList.remove('hidden');
-            }
-          } else {
-            statusTxt.textContent = 'Berjalan';
-            if (waitBanner) waitBanner.classList.add('hidden');
-            if (sec <= 5) {
-              disp.classList.remove('text-gold-gradient');
-              disp.classList.add('timer-urgent');
-            } else {
-              disp.classList.remove('timer-urgent');
-              disp.classList.add('text-gold-gradient');
-            }
-          }
-        } else if (mode === 'PAUSED') {
-          disp.textContent = String(state.timer_remaining_sec || 0).padStart(2, '0');
-          statusTxt.textContent = 'Dijeda';
-          disp.classList.remove('timer-urgent');
-          disp.classList.add('text-gold-gradient');
-          if (waitBanner) waitBanner.classList.add('hidden');
-        } else {
-          disp.classList.remove('timer-urgent');
-          disp.classList.add('text-gold-gradient');
-          statusTxt.textContent = 'Siap';
-          disp.textContent = tahap === 'PILIH_RISIKO' ? '10' : tahap === 'JAWAB_SOAL' ? '30' : '--';
-          if (waitBanner) waitBanner.classList.add('hidden');
+      // Saat waktu habis (00), tampilkan pengingat untuk operator tanpa mengeksekusi hukuman otomatis
+      if (diffMs <= 0 && !timeoutLock) {
+        timeoutLock = true;
+        if (mode === "REBUTAN_60" && gameState.status_soal === "REBUTAN") {
+          showToast("⏱ Waktu rebutan habis (00) — Menunggu konfirmasi operator!");
+        } else if (mode === "JAWAB_10" && gameState.status_soal === "MENJAWAB") {
+          showToast("⏱ Waktu jawab habis (00) — Silakan tentukan BENAR atau SALAH!");
         }
-      }, 150);
+      }
     }
 
-    // ==================== 10. INISIALISASI ====================
-    async function initOperatorPanel() {
-      await fetchFirebaseState();
-      await fetchBankSoal(false);
-      startSSE();
-      startOperatorTimerLoop();
+    function renderOperatorUI() {
+      const jumlahTim = Number(gameState.jumlah_tim) === 3 ? 3 : 2;
+      const status = gameState.status_soal || "STANDBY";
+      const nomor = Number(gameState.nomor_soal_aktif) || 0;
+      const timBel = Number(gameState.tim_penekan_bel) || 0;
+
+      document.getElementById("op-nama-1").textContent = gameState.tim1_nama || "TIM ALPHA";
+      document.getElementById("op-skor-1").textContent = gameState.tim1_skor ?? 0;
+      document.getElementById("op-nama-2").textContent = gameState.tim2_nama || "TIM BETA";
+      document.getElementById("op-skor-2").textContent = gameState.tim2_skor ?? 0;
+      document.getElementById("op-nama-3").textContent = gameState.tim3_nama || "TIM GAMMA";
+      document.getElementById("op-skor-3").textContent = gameState.tim3_skor ?? 0;
+
+      const buzzerGrid = document.getElementById("op-buzzer-grid");
+      const btnBel3 = document.getElementById("btn-bel-3");
+      if (jumlahTim === 3) {
+        buzzerGrid.className = "grid grid-cols-3 gap-2";
+        btnBel3.classList.remove("hidden");
+      } else {
+        buzzerGrid.className = "grid grid-cols-2 gap-2.5";
+        btnBel3.classList.add("hidden");
+      }
+
+      [1, 2, 3].forEach(idx => {
+        const btn = document.getElementById(`btn-bel-${idx}`);
+        btn.disabled = status !== "REBUTAN";
+        if (timBel === idx && (status === "MENJAWAB" || status === "SELESAI" || status === "HANGUS")) {
+          btn.classList.add("gold-border-active", "bg-amber-950/60");
+        } else {
+          btn.classList.remove("gold-border-active", "bg-amber-950/60");
+        }
+      });
+
+      const statusBadge = document.getElementById("op-status-badge");
+      const activeMeta = document.getElementById("op-active-meta");
+      const qData = nomor >= 1 ? getQuestionData(gameState.sesi_aktif, nomor) : null;
+
+      if (status === "PERSIAPAN") {
+        statusBadge.textContent = "🛡 FASE PERSIAPAN";
+        statusBadge.className = "text-sm font-extrabold text-indigo-300 uppercase mt-0.5";
+        activeMeta.textContent = `${gameState.sesi_aktif} • Layar proyektor menampilkan FASE PERSIAPAN`;
+      } else if (status === "COUNTDOWN_ARENA") {
+        statusBadge.textContent = "⚔ MASUK KE ARENA (1-2-3)...";
+        statusBadge.className = "text-sm font-extrabold text-[#f6e27a] uppercase mt-0.5 animate-pulse";
+        activeMeta.textContent = `${gameState.sesi_aktif} • Bersiap membuka layar utama Arena`;
+      } else if (status === "COUNTDOWN_SOAL") {
+        statusBadge.textContent = `⏳ PERSIAPAN SOAL #${nomor} (1-2-3)...`;
+        statusBadge.className = "text-sm font-extrabold text-amber-300 uppercase mt-0.5 animate-pulse";
+        activeMeta.textContent = `${gameState.sesi_aktif} • ${qData ? qData.ronde : ""} • Soal segera tampil`;
+      } else if (status === "STANDBY" || nomor < 1) {
+        statusBadge.textContent = "STANDBY — PILIH NOMOR SOAL";
+        statusBadge.className = "text-sm font-extrabold text-slate-300 uppercase mt-0.5";
+        activeMeta.textContent = `${gameState.sesi_aktif} • Layar proyektor dalam posisi Arena Standby`;
+      } else if (status === "REBUTAN") {
+        statusBadge.textContent = `SOAL #${nomor} • FASE REBUTAN`;
+        statusBadge.className = "text-sm font-extrabold text-sky-400 uppercase mt-0.5";
+        activeMeta.textContent = `${gameState.sesi_aktif} • ${qData.ronde} (Benar +${qData.poin_benar} | Salah ${qData.poin_salah})`;
+      } else if (status === "MENJAWAB") {
+        const namaPenekan = timBel === 1 ? gameState.tim1_nama : timBel === 2 ? gameState.tim2_nama : gameState.tim3_nama;
+        statusBadge.textContent = `🔔 ${namaPenekan} MENJAWAB!`;
+        statusBadge.className = "text-sm font-extrabold text-[#f6e27a] uppercase mt-0.5 animate-pulse";
+        activeMeta.textContent = `Soal #${nomor} • ${qData.ronde} • Tentukan Benar atau Salah`;
+      } else if (status === "SELESAI") {
+        statusBadge.textContent = `✅ SOAL #${nomor} SELESAI`;
+        statusBadge.className = "text-sm font-extrabold text-emerald-400 uppercase mt-0.5";
+        activeMeta.textContent = `${gameState.sesi_aktif} • Poin telah ditambahkan`;
+      } else if (status === "HANGUS") {
+        statusBadge.textContent = `⛔ SOAL #${nomor} HANGUS`;
+        statusBadge.className = "text-sm font-extrabold text-rose-400 uppercase mt-0.5";
+        activeMeta.textContent = `${gameState.sesi_aktif} • Soal terkunci (tanpa lempar)`;
+      }
+
+      document.getElementById("btn-judge-benar").disabled = status !== "MENJAWAB";
+      document.getElementById("btn-judge-salah").disabled = status !== "MENJAWAB";
+      document.getElementById("btn-hangus-rebutan").disabled = status !== "REBUTAN";
+      document.getElementById("btn-cancel-bel").disabled = status !== "MENJAWAB";
+      document.getElementById("btn-reset-soal").disabled = nomor < 1;
+
+      if (qData) {
+        document.getElementById("lbl-poin-benar").textContent = `+${qData.poin_benar}`;
+        document.getElementById("lbl-poin-salah").textContent = `${qData.poin_salah}`;
+      } else {
+        document.getElementById("lbl-poin-benar").textContent = "+100";
+        document.getElementById("lbl-poin-salah").textContent = "-50";
+      }
+
+      const qEmpty = document.getElementById("op-q-empty");
+      const qContent = document.getElementById("op-q-content");
+      const roundTag = document.getElementById("op-q-round-tag");
+
+      if (nomor >= 1 && qData) {
+        qEmpty.classList.add("hidden");
+        qContent.classList.remove("hidden");
+        roundTag.textContent = `Soal #${nomor} • ${qData.ronde}`;
+
+        const qSig = `${gameState.sesi_aktif}_${nomor}_${qData.pertanyaan}_${qData.jawaban_benar}_${qData.gambar_url}`;
+        if (qSig !== lastRenderedOpQuestion) {
+          lastRenderedOpQuestion = qSig;
+          const qTextEl = document.getElementById("op-q-text");
+          const qAnsEl = document.getElementById("op-q-answer");
+          qTextEl.textContent = qData.pertanyaan;
+          qAnsEl.textContent = qData.jawaban_benar || "-";
+
+          const imgWrap = document.getElementById("op-q-img-wrap");
+          const imgEl = document.getElementById("op-q-img");
+          const directImg = convertDriveUrl(qData.gambar_url);
+          if (directImg) {
+            imgEl.src = directImg;
+            imgWrap.classList.remove("hidden");
+          } else {
+            imgEl.src = "";
+            imgWrap.classList.add("hidden");
+          }
+
+          renderKatexSafely(qTextEl);
+          renderKatexSafely(qAnsEl);
+        }
+      } else {
+        qEmpty.classList.remove("hidden");
+        qContent.classList.add("hidden");
+        roundTag.textContent = "-";
+        lastRenderedOpQuestion = "";
+      }
+
+      renderQuestionGrids(nomor);
     }
 
-    window.addEventListener('DOMContentLoaded', checkAuth);
+    function renderQuestionGrids(activeNomor) {
+      const riwayat = parseRiwayat();
+      const containers = {
+        1: document.getElementById("grid-ronde-1"),
+        2: document.getElementById("grid-ronde-2"),
+        3: document.getElementById("grid-ronde-3")
+      };
+
+      containers[1].innerHTML = "";
+      containers[2].innerHTML = "";
+      containers[3].innerHTML = "";
+
+      for (let i = 1; i <= 15; i++) {
+        const roundIdx = i <= 5 ? 1 : i <= 10 ? 2 : 3;
+        const st = riwayat[String(i)] || "BELUM";
+        const isCurrent = Number(activeNomor) === i;
+
+        let colorCls = "bg-[#040814] border-slate-700 text-slate-200 hover:border-[#d4af37]";
+        let subLabel = "BELUM";
+
+        if (st === "SELESAI") {
+          colorCls = "bg-emerald-950/80 border-emerald-500/70 text-emerald-300";
+          subLabel = "SELESAI";
+        } else if (st === "HANGUS") {
+          colorCls = "bg-rose-950/80 border-rose-500/70 text-rose-300";
+          subLabel = "HANGUS";
+        }
+
+        if (isCurrent) {
+          colorCls += " ring-2 ring-[#f6e27a] border-[#f6e27a] scale-[1.03]";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => selectQuestion(i);
+        btn.className = `py-2.5 px-1 rounded-xl border flex flex-col items-center justify-center transition-all active:scale-95 cursor-pointer ${colorCls}`;
+        btn.innerHTML = `
+          <span class="font-mono-num text-base font-black leading-none">${i}</span>
+          <span class="text-[9px] font-bold tracking-wider mt-1 opacity-80">${subLabel}</span>
+        `;
+        containers[roundIdx].appendChild(btn);
+      }
+    }
+
+    function renderKatexSafely(element) {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(element, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(() => renderKatexSafely(element), 250);
+      }
+    }
+
+    function openScoreModal() {
+      const is3 = Number(gameState.jumlah_tim) === 3;
+      document.getElementById("lbl-edit-t1").textContent = gameState.tim1_nama || "Tim 1";
+      document.getElementById("input-edit-s1").value = gameState.tim1_skor ?? 0;
+      document.getElementById("lbl-edit-t2").textContent = gameState.tim2_nama || "Tim 2";
+      document.getElementById("input-edit-s2").value = gameState.tim2_skor ?? 0;
+
+      const wrap3 = document.getElementById("wrap-edit-t3");
+      if (is3) {
+        wrap3.classList.remove("hidden");
+        document.getElementById("lbl-edit-t3").textContent = gameState.tim3_nama || "Tim 3";
+        document.getElementById("input-edit-s3").value = gameState.tim3_skor ?? 0;
+      } else {
+        wrap3.classList.add("hidden");
+      }
+      document.getElementById("score-modal").classList.remove("hidden");
+    }
+
+    function closeScoreModal() {
+      document.getElementById("score-modal").classList.add("hidden");
+    }
+
+    function adjustModalScore(teamIdx, delta) {
+      const inp = document.getElementById(`input-edit-s${teamIdx}`);
+      inp.value = (Number(inp.value) || 0) + delta;
+    }
+
+    async function saveManualScores() {
+      await patchFirebase({
+        tim1_skor: Number(document.getElementById("input-edit-s1").value) || 0,
+        tim2_skor: Number(document.getElementById("input-edit-s2").value) || 0,
+        tim3_skor: Number(document.getElementById("input-edit-s3").value) || 0
+      });
+      closeScoreModal();
+      showToast("Skor manual berhasil disimpan!");
+    }
+
+    async function saveRekapToSheets() {
+      const btn = document.getElementById("btn-save-rekap");
+      if (!confirm(`Simpan rekap skor akhir "${gameState.sesi_aktif}" ke tab Rekap_Skor_G3 di Google Sheets?`)) return;
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Menyimpan ke Sheets...";
+
+      const riwayat = parseRiwayat();
+      const ringkasanRiwayat = Object.keys(riwayat)
+        .sort((a, b) => Number(a) - Number(b))
+        .map(k => `#${k}:${riwayat[k]}`)
+        .join(", ");
+
+      const payload = {
+        sesi: gameState.sesi_aktif || "Sesi 1",
+        jumlah_tim: Number(gameState.jumlah_tim) === 3 ? 3 : 2,
+        tim1_nama: gameState.tim1_nama || "Tim 1",
+        tim1_skor: Number(gameState.tim1_skor) || 0,
+        tim2_nama: gameState.tim2_nama || "Tim 2",
+        tim2_skor: Number(gameState.tim2_skor) || 0,
+        tim3_nama: gameState.tim3_nama || "Tim 3",
+        tim3_skor: Number(gameState.tim3_skor) || 0,
+        detail_riwayat: ringkasanRiwayat
+      };
+
+      try {
+        const res = await fetch(GAME3_CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          alert(`✅ Rekap Berhasil Disimpan!\n\nSesi: ${payload.sesi}\nPemenang: ${data.pemenang}\nWaktu: ${data.waktu_simpan}`);
+        } else {
+          alert(`⚠️ Gagal menyimpan rekap: ${data.message || "Unknown error"}`);
+        }
+      } catch (err) {
+        alert("❌ Gagal menghubungi server Google Apps Script.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "☁ Simpan Rekap ke Google Sheets";
+      }
+    }
+
+    initOperatorPanel();
   </script>
 </body>
 </html>
