@@ -145,13 +145,35 @@
 <body class="arena-bg min-h-screen flex flex-col justify-between relative">
 
   <!-- ========================================================= -->
-  <!-- LAYAR BERSIH 1: STANDBY (HANYA NAMA GAME + ANIMASI LOOP)  -->
+  <!-- TOMBOL FULLSCREEN GLOBAL (AKTIF DI STANDBY, PERSIAPAN, & ARENA) -->
   <!-- ========================================================= -->
-  <section id="view-standby" class="fixed inset-0 z-30 arena-bg flex items-center justify-center p-8 overflow-hidden">
-    <div class="w-[540px] h-[540px] rounded-full bg-[#d4af37]/15 blur-[130px] absolute pointer-events-none animate-aura-loop"></div>
-    <h1 class="relative font-cinzel text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black text-center uppercase tracking-[0.14em] leading-tight text-gold-shimmer animate-game-title-loop">
-      GAME 3 : MATH DUEL
-    </h1>
+  <button
+    id="btn-fullscreen-global"
+    onclick="toggleFullscreen()"
+    title="Layar Penuh (Fullscreen)"
+    class="fixed top-4 right-5 z-40 p-2.5 rounded-xl border border-[#d4af37]/40 bg-slate-900/60 hover:bg-slate-800 hover:border-[#f6e27a] text-[#f6e27a]/75 hover:text-[#f6e27a] transition-all backdrop-blur-md cursor-pointer shadow-lg"
+  >
+    <svg id="icon-fs-enter" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+    </svg>
+    <svg id="icon-fs-exit" class="hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9V4m0 5H4m5 0L3 3m12 6h5m-5 0V4m0 5l6-6M9 15v5m0-5H4m5 0l-6 6m12-6h5m-5 0v5m0-5l6 6" />
+    </svg>
+  </button>
+
+  <!-- ========================================================= -->
+  <!-- LAYAR BERSIH 1: STANDBY (GAME 3 KECIL + MATH DUEL BESAR)  -->
+  <!-- ========================================================= -->
+  <section id="view-standby" class="fixed inset-0 z-30 arena-bg flex items-center justify-center p-8 overflow-hidden text-center">
+    <div class="w-[560px] h-[560px] rounded-full bg-[#d4af37]/15 blur-[130px] absolute pointer-events-none animate-aura-loop"></div>
+    <div class="relative flex flex-col items-center justify-center animate-game-title-loop">
+      <span class="font-cinzel text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold uppercase tracking-[0.42em] text-[#d4af37]/90 mb-2 sm:mb-4">
+        GAME 3
+      </span>
+      <h1 class="font-cinzel text-6xl sm:text-8xl md:text-9xl lg:text-[10.5rem] font-black uppercase tracking-[0.12em] leading-none text-gold-shimmer">
+        MATH DUEL
+      </h1>
+    </div>
   </section>
 
   <!-- ========================================================= -->
@@ -165,7 +187,7 @@
   </section>
 
   <!-- Header Arena (Tampil saat Masuk Arena & Soal) -->
-  <header id="arena-header" class="hidden w-full px-6 py-3.5 border-b border-[#d4af37]/25 bg-[#040814]/80 backdrop-blur-md flex items-center justify-between z-20">
+  <header id="arena-header" class="hidden w-full pl-6 pr-20 py-3.5 border-b border-[#d4af37]/25 bg-[#040814]/80 backdrop-blur-md flex items-center justify-between z-20">
     <div class="flex items-center gap-4">
       <div class="w-11 h-11 rounded-xl border border-[#d4af37]/60 bg-gradient-to-br from-[#d4af37]/25 to-transparent flex items-center justify-center shadow-lg">
         <span class="font-cinzel font-black text-xl text-gold-gradient">III</span>
@@ -194,16 +216,6 @@
       >
         <span id="audio-icon" class="text-lg">🔇</span>
         <span id="audio-label">Aktifkan Suara</span>
-      </button>
-
-      <button
-        onclick="toggleFullscreen()"
-        title="Layar Penuh"
-        class="p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:border-[#d4af37]/50 text-slate-300 hover:text-[#f6e27a] transition-all cursor-pointer"
-      >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-        </svg>
       </button>
     </div>
   </header>
@@ -525,6 +537,18 @@
         document.exitFullscreen().catch(() => {});
       }
     }
+
+    document.addEventListener("fullscreenchange", () => {
+      const enterIcon = document.getElementById("icon-fs-enter");
+      const exitIcon = document.getElementById("icon-fs-exit");
+      if (document.fullscreenElement) {
+        enterIcon.classList.add("hidden");
+        exitIcon.classList.remove("hidden");
+      } else {
+        enterIcon.classList.remove("hidden");
+        exitIcon.classList.add("hidden");
+      }
+    });
 
     function playTone(freq, type, duration, volume = 0.3, delay = 0) {
       if (!audioEnabled || !audioCtx) return;
@@ -867,7 +891,7 @@
 
       hideAllStageViews();
 
-      // 1. Layar STANDBY: Bersih hanya menampilkan Nama Game + Animasi Loop
+      // 1. Layar STANDBY: Bersih hanya menampilkan GAME 3 (kecil) + MATH DUEL (besar) + Animasi Loop
       if (status === "STANDBY") {
         lastRenderedQuestionKey = "";
         document.getElementById("view-standby").classList.remove("hidden");
