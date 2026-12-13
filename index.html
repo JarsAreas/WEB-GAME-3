@@ -313,24 +313,33 @@
         </div>
       </div>
 
-      <!-- Tombol Penilaian -->
-      <div class="grid grid-cols-2 gap-3 pt-1">
+      <!-- Tombol Penilaian: 3 Keterangan Terpisah (BENAR, SALAH, HANGUS) -->
+      <div class="grid grid-cols-3 gap-2 pt-1">
         <button
           id="btn-judge-benar"
-          onclick="judgeAnswer(true)"
+          onclick="judgeAnswer('BENAR')"
           disabled
-          class="py-4 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-black text-sm sm:text-base uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+          class="py-3.5 px-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
         >
           ✅ BENAR (<span id="lbl-poin-benar">+100</span>)
         </button>
 
         <button
           id="btn-judge-salah"
-          onclick="judgeAnswer(false)"
+          onclick="judgeAnswer('SALAH')"
           disabled
-          class="py-4 px-3 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black text-sm sm:text-base uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+          class="py-3.5 px-2 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
         >
-          ❌ SALAH / HANGUS (<span id="lbl-poin-salah">-50</span>)
+          ❌ SALAH (<span id="lbl-poin-salah">-50</span>)
+        </button>
+
+        <button
+          id="btn-judge-hangus"
+          onclick="judgeAnswer('HANGUS')"
+          disabled
+          class="py-3.5 px-2 rounded-2xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+        >
+          ⛔ HANGUS (0)
         </button>
       </div>
 
@@ -401,10 +410,11 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-2 text-[10px] font-bold">
+      <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold">
         <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Belum</span>
-        <span class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 border border-emerald-500/50">Selesai</span>
-        <span class="px-2 py-0.5 rounded bg-rose-600/30 text-rose-300 border border-rose-500/50">Hangus</span>
+        <span class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 border border-emerald-500/50">Benar</span>
+        <span class="px-2 py-0.5 rounded bg-rose-600/30 text-rose-300 border border-rose-500/50">Salah</span>
+        <span class="px-2 py-0.5 rounded bg-amber-600/30 text-amber-300 border border-amber-500/50">Hangus</span>
       </div>
 
       <div>
@@ -789,7 +799,7 @@
     }
 
     // ---------------------------------------------------------
-    // KONTROL STANDBY (NAMA GAME), FASE PERSIAPAN, ARENA, & SOAL
+    // KONTROL STANDBY, FASE PERSIAPAN, ARENA, & SOAL
     // ---------------------------------------------------------
     async function setStandbyScreen() {
       await patchFirebase({
@@ -858,7 +868,8 @@
       showToast("Bel dibatalkan — kembali ke Fase Rebutan 60 detik.");
     }
 
-    async function judgeAnswer(isCorrect) {
+    // 3 Penilaian Terpisah: 'BENAR', 'SALAH', 'HANGUS'
+    async function judgeAnswer(outcome) {
       const nomor = Number(gameState.nomor_soal_aktif) || 0;
       const timBel = Number(gameState.tim_penekan_bel) || 0;
       if (nomor < 1) return;
@@ -870,18 +881,23 @@
         timer_end_timestamp: 0
       };
 
-      if (isCorrect) {
+      if (outcome === "BENAR") {
         if (timBel === 1) patch.tim1_skor = (Number(gameState.tim1_skor) || 0) + Number(qData.poin_benar);
         if (timBel === 2) patch.tim2_skor = (Number(gameState.tim2_skor) || 0) + Number(qData.poin_benar);
         if (timBel === 3) patch.tim3_skor = (Number(gameState.tim3_skor) || 0) + Number(qData.poin_benar);
-        riwayat[String(nomor)] = "SELESAI";
-        patch.status_soal = "SELESAI";
-      } else {
+        riwayat[String(nomor)] = "BENAR";
+        patch.status_soal = "BENAR";
+      } else if (outcome === "SALAH") {
         const penalty = -Math.abs(Number(qData.poin_salah));
         if (timBel === 1) patch.tim1_skor = (Number(gameState.tim1_skor) || 0) + penalty;
         if (timBel === 2) patch.tim2_skor = (Number(gameState.tim2_skor) || 0) + penalty;
         if (timBel === 3) patch.tim3_skor = (Number(gameState.tim3_skor) || 0) + penalty;
+        riwayat[String(nomor)] = "SALAH";
+        patch.status_soal = "SALAH";
+      } else {
+        // HANGUS: Soal ditutup tanpa penambahan/pengurangan skor (0 poin)
         riwayat[String(nomor)] = "HANGUS";
+        patch.tim_penekan_bel = 0;
         patch.status_soal = "HANGUS";
       }
 
@@ -977,20 +993,11 @@
       if (diffMs <= -800 && !timeoutLock) {
         timeoutLock = true;
         if (mode === "REBUTAN_60" && gameState.status_soal === "REBUTAN") {
-          const nomor = Number(gameState.nomor_soal_aktif) || 0;
-          const riwayat = parseRiwayat();
-          if (nomor >= 1) riwayat[String(nomor)] = "HANGUS";
-          patchFirebase({
-            status_soal: "HANGUS",
-            tim_penekan_bel: 0,
-            timer_mode: "NONE",
-            timer_end_timestamp: 0,
-            riwayat_soal_json: JSON.stringify(riwayat)
-          });
-          showToast("Waktu rebutan 60 detik habis — Soal HANGUS!");
+          judgeAnswer("HANGUS");
+          showToast("Waktu rebutan 60 detik habis — Soal HANGUS (0 poin)!");
         } else if (mode === "JAWAB_10" && gameState.status_soal === "MENJAWAB") {
-          judgeAnswer(false);
-          showToast("Waktu jawab 10 detik habis — Poin dikurangi & Soal HANGUS!");
+          judgeAnswer("SALAH");
+          showToast("Waktu jawab 10 detik habis — Jawaban SALAH & poin dikurangi!");
         }
       }
     }
@@ -1021,7 +1028,7 @@
       [1, 2, 3].forEach(idx => {
         const btn = document.getElementById(`btn-bel-${idx}`);
         btn.disabled = status !== "REBUTAN";
-        if (timBel === idx && (status === "MENJAWAB" || status === "SELESAI" || status === "HANGUS")) {
+        if (timBel === idx && (status === "MENJAWAB" || status === "BENAR" || status === "SELESAI" || status === "SALAH")) {
           btn.classList.add("gold-border-active", "bg-amber-950/60");
         } else {
           btn.classList.remove("gold-border-active", "bg-amber-950/60");
@@ -1031,6 +1038,7 @@
       const statusBadge = document.getElementById("op-status-badge");
       const activeMeta = document.getElementById("op-active-meta");
       const qData = nomor >= 1 ? getQuestionData(gameState.sesi_aktif, nomor) : null;
+      const namaPenekan = timBel === 1 ? gameState.tim1_nama : timBel === 2 ? gameState.tim2_nama : timBel === 3 ? gameState.tim3_nama : "";
 
       if (status === "STANDBY") {
         statusBadge.textContent = "⏸ STANDBY (NAMA GAME)";
@@ -1057,22 +1065,26 @@
         statusBadge.className = "text-sm font-extrabold text-sky-400 uppercase mt-0.5";
         activeMeta.textContent = `${gameState.sesi_aktif} • ${qData.ronde} (Benar +${qData.poin_benar} | Salah ${qData.poin_salah})`;
       } else if (status === "MENJAWAB") {
-        const namaPenekan = timBel === 1 ? gameState.tim1_nama : timBel === 2 ? gameState.tim2_nama : gameState.tim3_nama;
         statusBadge.textContent = `🔔 ${namaPenekan} MENJAWAB!`;
         statusBadge.className = "text-sm font-extrabold text-[#f6e27a] uppercase mt-0.5 animate-pulse";
-        activeMeta.textContent = `Soal #${nomor} • ${qData.ronde} • Tentukan Benar atau Salah`;
-      } else if (status === "SELESAI") {
-        statusBadge.textContent = `✅ SOAL #${nomor} SELESAI`;
+        activeMeta.textContent = `Soal #${nomor} • ${qData.ronde} • Tentukan Benar, Salah, atau Hangus`;
+      } else if (status === "BENAR" || status === "SELESAI") {
+        statusBadge.textContent = `✅ SOAL #${nomor} BENAR`;
         statusBadge.className = "text-sm font-extrabold text-emerald-400 uppercase mt-0.5";
-        activeMeta.textContent = `${gameState.sesi_aktif} • Poin telah ditambahkan`;
+        activeMeta.textContent = `${gameState.sesi_aktif} • ${namaPenekan} mendapat +${qData.poin_benar} poin`;
+      } else if (status === "SALAH") {
+        statusBadge.textContent = `❌ SOAL #${nomor} SALAH`;
+        statusBadge.className = "text-sm font-extrabold text-rose-400 uppercase mt-0.5";
+        activeMeta.textContent = `${gameState.sesi_aktif} • ${namaPenekan} dikurangi ${Math.abs(qData.poin_salah)} poin`;
       } else if (status === "HANGUS") {
         statusBadge.textContent = `⛔ SOAL #${nomor} HANGUS`;
-        statusBadge.className = "text-sm font-extrabold text-rose-400 uppercase mt-0.5";
-        activeMeta.textContent = `${gameState.sesi_aktif} • Soal terkunci (tanpa lempar)`;
+        statusBadge.className = "text-sm font-extrabold text-amber-400 uppercase mt-0.5";
+        activeMeta.textContent = `${gameState.sesi_aktif} • Soal hangus tanpa poin (0 poin)`;
       }
 
       document.getElementById("btn-judge-benar").disabled = status !== "MENJAWAB";
       document.getElementById("btn-judge-salah").disabled = status !== "MENJAWAB";
+      document.getElementById("btn-judge-hangus").disabled = !(status === "REBUTAN" || status === "MENJAWAB");
       document.getElementById("btn-cancel-bel").disabled = status !== "MENJAWAB";
       document.getElementById("btn-reset-soal").disabled = nomor < 1;
 
@@ -1145,11 +1157,14 @@
         let colorCls = "bg-[#040814] border-slate-700 text-slate-200 hover:border-[#d4af37]";
         let subLabel = "BELUM";
 
-        if (st === "SELESAI") {
+        if (st === "BENAR" || st === "SELESAI") {
           colorCls = "bg-emerald-950/80 border-emerald-500/70 text-emerald-300";
-          subLabel = "SELESAI";
-        } else if (st === "HANGUS") {
+          subLabel = "BENAR";
+        } else if (st === "SALAH") {
           colorCls = "bg-rose-950/80 border-rose-500/70 text-rose-300";
+          subLabel = "SALAH";
+        } else if (st === "HANGUS") {
+          colorCls = "bg-amber-950/80 border-amber-500/70 text-amber-300";
           subLabel = "HANGUS";
         }
 
@@ -1163,7 +1178,7 @@
         btn.className = `py-2.5 px-1 rounded-xl border flex flex-col items-center justify-center transition-all active:scale-95 cursor-pointer ${colorCls}`;
         btn.innerHTML = `
           <span class="font-mono-num text-base font-black leading-none">${i}</span>
-          <span class="text-[9px] font-bold tracking-wider mt-1 opacity-80">${subLabel}</span>
+          <span class="text-[9px] font-bold tracking-wider mt-1 opacity-85">${subLabel}</span>
         `;
         containers[roundIdx].appendChild(btn);
       }
