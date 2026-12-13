@@ -94,7 +94,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 2. PANEL UTAMA OPERATOR (TERBUKA SETELAH PASSWORD BENAR)   -->
+  <!-- 2. PANEL UTAMA OPERATOR                                   -->
   <!-- ========================================================= -->
   <div id="operator-app" class="hidden max-w-2xl mx-auto px-3.5 pt-3 space-y-4">
 
@@ -227,6 +227,13 @@
         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Kontrol Layar Proyektor</div>
         <div class="grid grid-cols-3 gap-2">
           <button
+            onclick="setStandbyScreen()"
+            class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-[#d4af37]/40 text-[#f6e27a] font-extrabold text-xs uppercase tracking-wider cursor-pointer"
+          >
+            ⏸ Standby
+          </button>
+
+          <button
             onclick="setPreparationScreen()"
             class="py-2.5 px-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-400/50 text-indigo-200 font-extrabold text-xs uppercase tracking-wider cursor-pointer"
           >
@@ -239,13 +246,6 @@
           >
             ⚔ ARENA (1-2-3)
           </button>
-
-          <button
-            onclick="setStandbyScreen()"
-            class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs uppercase tracking-wider cursor-pointer"
-          >
-            ⏸ Standby
-          </button>
         </div>
       </div>
 
@@ -254,7 +254,7 @@
         <div>
           <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Status Arena</div>
           <div id="op-status-badge" class="text-sm font-extrabold text-[#f6e27a] uppercase mt-0.5">
-            STANDBY (PILIH SOAL)
+            STANDBY (NAMA GAME)
           </div>
           <div id="op-active-meta" class="text-[11px] text-slate-400 mt-0.5">
             Sesi 1 • Belum ada soal aktif
@@ -502,9 +502,6 @@
     let lastRenderedOpQuestion = "";
     let panelInitialized = false;
 
-    // ---------------------------------------------------------
-    // OTENTIKASI PASSWORD OPERATOR (2026)
-    // ---------------------------------------------------------
     function checkAuth() {
       const saved = sessionStorage.getItem(GAME3_CONFIG.STORAGE_KEY_AUTH);
       if (saved === "granted") {
@@ -792,8 +789,19 @@
     }
 
     // ---------------------------------------------------------
-    // KONTROL FASE PERSIAPAN, ARENA (1-2-3), & SOAL (1-2-3)
+    // KONTROL STANDBY (NAMA GAME), FASE PERSIAPAN, ARENA, & SOAL
     // ---------------------------------------------------------
+    async function setStandbyScreen() {
+      await patchFirebase({
+        nomor_soal_aktif: 0,
+        status_soal: "STANDBY",
+        tim_penekan_bel: 0,
+        timer_mode: "NONE",
+        timer_end_timestamp: 0
+      });
+      showToast("Layar proyektor menampilkan: STANDBY (Nama Game)");
+    }
+
     async function setPreparationScreen() {
       await patchFirebase({
         nomor_soal_aktif: 0,
@@ -905,23 +913,13 @@
 
       await patchFirebase({
         nomor_soal_aktif: 0,
-        status_soal: "STANDBY",
+        status_soal: "ARENA",
         tim_penekan_bel: 0,
         timer_mode: "NONE",
         timer_end_timestamp: 0,
         riwayat_soal_json: JSON.stringify(createDefaultRiwayat())
       });
       showToast("Semua pengerjaan soal (1–15) berhasil direset!");
-    }
-
-    async function setStandbyScreen() {
-      await patchFirebase({
-        nomor_soal_aktif: 0,
-        status_soal: "STANDBY",
-        tim_penekan_bel: 0,
-        timer_mode: "NONE",
-        timer_end_timestamp: 0
-      });
     }
 
     function updateOperatorTimerTick() {
@@ -950,7 +948,7 @@
           timeoutLock = true;
           if (gameState.status_soal === "COUNTDOWN_ARENA") {
             patchFirebase({
-              status_soal: "STANDBY",
+              status_soal: "ARENA",
               timer_mode: "NONE",
               timer_end_timestamp: 0
             });
@@ -1034,7 +1032,11 @@
       const activeMeta = document.getElementById("op-active-meta");
       const qData = nomor >= 1 ? getQuestionData(gameState.sesi_aktif, nomor) : null;
 
-      if (status === "PERSIAPAN") {
+      if (status === "STANDBY") {
+        statusBadge.textContent = "⏸ STANDBY (NAMA GAME)";
+        statusBadge.className = "text-sm font-extrabold text-[#f6e27a] uppercase mt-0.5";
+        activeMeta.textContent = `${gameState.sesi_aktif} • Layar proyektor menampilkan Nama Game`;
+      } else if (status === "PERSIAPAN") {
         statusBadge.textContent = "🛡 FASE PERSIAPAN";
         statusBadge.className = "text-sm font-extrabold text-indigo-300 uppercase mt-0.5";
         activeMeta.textContent = `${gameState.sesi_aktif} • Layar proyektor menampilkan FASE PERSIAPAN`;
@@ -1042,14 +1044,14 @@
         statusBadge.textContent = "⚔ MASUK KE ARENA (1-2-3)...";
         statusBadge.className = "text-sm font-extrabold text-[#f6e27a] uppercase mt-0.5 animate-pulse";
         activeMeta.textContent = `${gameState.sesi_aktif} • Bersiap membuka layar utama Arena`;
+      } else if (status === "ARENA" || nomor < 1) {
+        statusBadge.textContent = "⚔ ARENA AKTIF — PILIH NOMOR SOAL";
+        statusBadge.className = "text-sm font-extrabold text-emerald-300 uppercase mt-0.5";
+        activeMeta.textContent = `${gameState.sesi_aktif} • Layar utama Arena tampil di proyektor`;
       } else if (status === "COUNTDOWN_SOAL") {
         statusBadge.textContent = `⏳ PERSIAPAN SOAL #${nomor} (1-2-3)...`;
         statusBadge.className = "text-sm font-extrabold text-amber-300 uppercase mt-0.5 animate-pulse";
         activeMeta.textContent = `${gameState.sesi_aktif} • ${qData ? qData.ronde : ""} • Soal segera tampil`;
-      } else if (status === "STANDBY" || nomor < 1) {
-        statusBadge.textContent = "STANDBY — PILIH NOMOR SOAL";
-        statusBadge.className = "text-sm font-extrabold text-slate-300 uppercase mt-0.5";
-        activeMeta.textContent = `${gameState.sesi_aktif} • Layar proyektor dalam posisi Arena Standby`;
       } else if (status === "REBUTAN") {
         statusBadge.textContent = `SOAL #${nomor} • FASE REBUTAN`;
         statusBadge.className = "text-sm font-extrabold text-sky-400 uppercase mt-0.5";
