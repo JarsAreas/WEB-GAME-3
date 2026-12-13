@@ -60,7 +60,43 @@
 </head>
 <body class="arena-bg min-h-screen pb-12">
 
-  <div id="operator-app" class="max-w-2xl mx-auto px-3.5 pt-3 space-y-4">
+  <!-- ========================================================= -->
+  <!-- 1. LAYAR PASSWORD MASUK PANEL OPERATOR                    -->
+  <!-- ========================================================= -->
+  <div id="lock-screen" class="fixed inset-0 z-50 arena-bg flex items-center justify-center p-5">
+    <div class="gold-border-card rounded-3xl w-full max-w-md p-7 text-center">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl border border-[#d4af37]/60 bg-[#d4af37]/15 flex items-center justify-center">
+        <span class="font-cinzel text-2xl font-black text-gold-gradient">III</span>
+      </div>
+      <div class="text-xs font-bold tracking-[0.25em] text-[#d4af37] uppercase mb-1">Clash of Champions</div>
+      <h1 class="font-cinzel text-2xl font-black text-gold-gradient mb-2">OPERATOR MATH DUEL</h1>
+      <p class="text-xs text-slate-400 mb-6">Masukkan password operator untuk membuka kontrol pertandingan Game 3.</p>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <input
+          id="input-pin"
+          type="password"
+          inputmode="numeric"
+          placeholder="Masukkan Password"
+          autocomplete="off"
+          required
+          class="w-full px-4 py-3.5 rounded-xl bg-[#040814] border border-[#d4af37]/40 focus:border-[#f6e27a] focus:outline-none text-center font-mono-num text-xl tracking-[0.3em] text-white"
+        />
+        <p id="login-error" class="hidden text-xs font-semibold text-rose-400">Password salah. Silakan coba lagi.</p>
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#bf953f] via-[#e6c86e] to-[#aa771c] text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg active:scale-[0.98] transition-transform cursor-pointer"
+        >
+          Masuk Panel Operator
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. PANEL UTAMA OPERATOR (TERBUKA SETELAH PASSWORD BENAR)   -->
+  <!-- ========================================================= -->
+  <div id="operator-app" class="hidden max-w-2xl mx-auto px-3.5 pt-3 space-y-4">
 
     <!-- Header Sticky -->
     <header class="sticky top-2 z-30 gold-border-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2 backdrop-blur-md">
@@ -74,7 +110,7 @@
         </h2>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <a
           href="proyektor.html"
           target="_blank"
@@ -90,6 +126,14 @@
           class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-[#d4af37]/40 text-xs font-bold text-[#f6e27a] cursor-pointer"
         >
           ⚙ Setup
+        </button>
+
+        <button
+          onclick="logoutOperator()"
+          title="Kunci Panel"
+          class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-rose-400 text-xs cursor-pointer"
+        >
+          🔒
         </button>
       </div>
     </header>
@@ -179,7 +223,6 @@
 
     <!-- Bagian 2: Kontrol Live & Tampilan Layar -->
     <section class="gold-border-card rounded-2xl p-4 space-y-4">
-      <!-- Kontrol Tampilan Layar Proyektor (Fase Persiapan & Arena 1-2-3) -->
       <div>
         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Kontrol Layar Proyektor</div>
         <div class="grid grid-cols-3 gap-2">
@@ -457,6 +500,45 @@
     let pollTimer = null;
     let timeoutLock = false;
     let lastRenderedOpQuestion = "";
+    let panelInitialized = false;
+
+    // ---------------------------------------------------------
+    // OTENTIKASI PASSWORD OPERATOR (2026)
+    // ---------------------------------------------------------
+    function checkAuth() {
+      const saved = sessionStorage.getItem(GAME3_CONFIG.STORAGE_KEY_AUTH);
+      if (saved === "granted") {
+        unlockApp();
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById("input-pin").value.trim();
+      if (val === GAME3_CONFIG.OPERATOR_PIN) {
+        sessionStorage.setItem(GAME3_CONFIG.STORAGE_KEY_AUTH, "granted");
+        document.getElementById("login-error").classList.add("hidden");
+        unlockApp();
+      } else {
+        document.getElementById("login-error").classList.remove("hidden");
+        document.getElementById("input-pin").value = "";
+        document.getElementById("input-pin").focus();
+      }
+    }
+
+    function logoutOperator() {
+      sessionStorage.removeItem(GAME3_CONFIG.STORAGE_KEY_AUTH);
+      location.reload();
+    }
+
+    function unlockApp() {
+      document.getElementById("lock-screen").classList.add("hidden");
+      document.getElementById("operator-app").classList.remove("hidden");
+      if (!panelInitialized) {
+        panelInitialized = true;
+        initOperatorPanel();
+      }
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast-banner");
@@ -724,7 +806,7 @@
     }
 
     async function triggerArenaCountdown() {
-      const endTs = Date.now() + 3000; // Hitungan 1, 2, 3 selama 3 detik
+      const endTs = Date.now() + 3000;
       await patchFirebase({
         nomor_soal_aktif: 0,
         status_soal: "COUNTDOWN_ARENA",
@@ -735,7 +817,7 @@
     }
 
     async function selectQuestion(nomor) {
-      const endTs = Date.now() + 3000; // Hitungan 1, 2, 3 sebelum masuk soal
+      const endTs = Date.now() + 3000;
       await patchFirebase({
         nomor_soal_aktif: Number(nomor),
         status_soal: "COUNTDOWN_SOAL",
@@ -842,9 +924,6 @@
       });
     }
 
-    // ---------------------------------------------------------
-    // TIMER REALTIME (COUNTDOWN 1-2-3, REBUTAN 60D, JAWAB 10D)
-    // ---------------------------------------------------------
     function updateOperatorTimerTick() {
       const mode = gameState.timer_mode || "NONE";
       const endTs = Number(gameState.timer_end_timestamp) || 0;
@@ -860,7 +939,6 @@
 
       const diffMs = endTs - Date.now();
 
-      // Mode Hitungan 1, 2, 3 (3 detik)
       if (mode === "COUNTDOWN_3") {
         modeLbl.textContent = "HITUNGAN";
         const elapsedMs = Math.max(0, 3000 - diffMs);
@@ -1185,7 +1263,7 @@
       }
     }
 
-    initOperatorPanel();
+    checkAuth();
   </script>
 </body>
 </html>
