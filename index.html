@@ -293,15 +293,30 @@
         </button>
       </div>
 
+      <!-- Indikator Penjawab Aktif & Tombol Bel Cepat (Mencegah Skor 0) -->
+      <div id="activeResponderBox" class="rounded-xl p-3 border border-slate-700/80 bg-[#040a18] space-y-2">
+        <div id="activeResponderText" class="text-xs font-extrabold text-amber-300 text-center">
+          ⏳ Menunggu Tim Menekan Bel [1] [2] [3]...
+        </div>
+        <div id="quickBellButtons" class="grid grid-cols-3 gap-1.5"></div>
+      </div>
+
       <!-- Tombol Validasi Jawaban -->
-      <div id="judgeButtonsGroup" class="grid grid-cols-2 gap-3 pt-1">
-        <button onclick="validateAnswer(true)"
-          class="py-3.5 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-[#040a18] font-black text-sm shadow-lg transition">
-          ✅ BENAR<br/><span id="btnCorrectInfo" class="text-[11px] font-bold">+100 POIN</span>
-        </button>
-        <button onclick="validateAnswer(false)"
-          class="py-3.5 px-3 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-black text-sm shadow-lg transition">
-          ❌ SALAH / HABIS<br/><span id="btnWrongInfo" class="text-[11px] font-semibold text-rose-200">-50 POIN</span>
+      <div id="judgeButtonsGroup" class="space-y-2 pt-1">
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="validateAnswer(true)"
+            class="py-3.5 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-[#040a18] font-black text-sm shadow-lg transition">
+            ✅ BENAR<br/><span id="btnCorrectInfo" class="text-[11px] font-bold">+100 POIN</span>
+          </button>
+          <button onclick="validateAnswer(false)"
+            class="py-3.5 px-3 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-black text-sm shadow-lg transition">
+            ❌ SALAH / HABIS 10s<br/><span id="btnWrongInfo" class="text-[11px] font-semibold text-rose-200">-50 POIN</span>
+          </button>
+        </div>
+
+        <button onclick="burnQuestionTimeout()"
+          class="w-full py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold text-xs transition">
+          ⏱️ Waktu Rebutan Habis (Tanpa Penjawab • Hanguskan Soal)
         </button>
       </div>
 
@@ -433,9 +448,10 @@
       return "1";
     }
 
+    // Matriks Poin Resmi Game 3: Math Overdrive (Anti nilai 0)
     function getRoundRule(roundCode) {
       const r = normalizeRoundCode(roundCode);
-      const defaults = {
+      const officialRules = {
         "1": {
           main: { correct: 100, wrong: -50 },
           tossup: { correct: 100, wrong: -50 },
@@ -461,14 +477,7 @@
           hasBoost: false
         }
       };
-      const base = defaults[r] || defaults["1"];
-      const cfgRule = (cfg.GAME_RULES && cfg.GAME_RULES.POINTS && cfg.GAME_RULES.POINTS[r]) || {};
-      return {
-        main: cfgRule.main || base.main,
-        tossup: cfgRule.tossup || base.tossup,
-        hasTossup: typeof cfgRule.hasTossup === "boolean" ? cfgRule.hasTossup : base.hasTossup,
-        hasBoost: typeof cfgRule.hasBoost === "boolean" ? cfgRule.hasBoost : base.hasBoost
-      };
+      return officialRules[r] || officialRules["1"];
     }
 
     function filterQuestionsBySession(allList, sessionLabel) {
@@ -855,7 +864,6 @@
       };
     }
 
-    // Buka Fase Ronde 1 / 2 / 3 dari Operator -> Proyektor menampilkan 5 kotak soal ronde tersebut
     function openRoundPhase(roundCode) {
       clearCountdownTimers();
       const r = normalizeRoundCode(roundCode);
@@ -928,7 +936,6 @@
       });
     }
 
-    // Pencet R1-1..R1-5 / R2-1..R2-5 / R3-1..R3-5 / TB-1..TB-3 -> Langsung berhitung 1, 2, 3 lalu muncul soal
     function selectQuestionNumber(num) {
       const r = normalizeRoundCode(liveState ? liveState.currentRound : "1");
       startQuestionWithCountdown(r, num);
@@ -989,7 +996,6 @@
       });
     }
 
-    // Jeda Point Boost 00:05 (khusus Ronde 2 & 3)
     function startBoostPause() {
       if (!liveState) return;
       clearCountdownTimers();
@@ -1022,7 +1028,6 @@
       });
     }
 
-    // Aktifkan Token Point Boost untuk tim tertentu pada soal ini
     function activateTeamBoost(teamIdx) {
       if (!liveState) return;
       const r = normalizeRoundCode(liveState.currentRound);
@@ -1045,7 +1050,6 @@
       });
     }
 
-    // Reset Token Point Boost seluruh tim (sama seperti Reset Bel)
     function resetBoost() {
       if (!liveState) return;
       stateRef.update({
@@ -1055,7 +1059,6 @@
       });
     }
 
-    // Berhitung 1, 2, 3 sebelum tampil soal & timer 01:00
     function startQuestionWithCountdown(overrideRound = null, overrideNum = null) {
       if (!liveState) return;
       clearCountdownTimers();
@@ -1066,7 +1069,6 @@
       const qCode = q.id || buildQuestionId(r, num);
       const subtitle = `RONDE ${r === "TB" ? "TIE-BREAKER" : r} • PERSIAPAN SOAL ${qCode}`;
 
-      // Detik 0: Angka 1
       stateRef.update({
         currentRound: r,
         currentNumber: num,
@@ -1081,7 +1083,6 @@
         sfxEvent: { type: "countdownTick", id: Date.now() }
       });
 
-      // Detik 1: Angka 2
       countdownTimers.push(setTimeout(() => {
         stateRef.update({
           countdownOverlay: { active: true, subtitle, label: "2", id: Date.now() + 1 },
@@ -1089,7 +1090,6 @@
         });
       }, 1000));
 
-      // Detik 2: Angka 3
       countdownTimers.push(setTimeout(() => {
         stateRef.update({
           countdownOverlay: { active: true, subtitle, label: "3", id: Date.now() + 2 },
@@ -1097,7 +1097,6 @@
         });
       }, 2000));
 
-      // Detik 3: Tampilkan Soal & Mulai Timer Rebutan 01:00
       countdownTimers.push(setTimeout(() => {
         stateRef.update({
           view: "QUESTION",
@@ -1117,7 +1116,6 @@
       }, 3000));
     }
 
-    // Bel Fisik Tim -> Timer Jawab 00:10 & Hanguskan Boost tim yang kalah cepat
     function pressTeamBell(teamIdx, fromKeyboard = false) {
       if (!liveState) return;
 
@@ -1199,7 +1197,6 @@
       });
     }
 
-    // Mulai Rebutan Lemparan 1x (00:10) pada Ronde 2 atau 3
     function startTossupBuzzer() {
       if (!liveState) return;
       const r = normalizeRoundCode(liveState.currentRound);
@@ -1260,15 +1257,50 @@
       });
     }
 
+    // Hanguskan soal karena waktu habis tanpa ada satu pun tim yang menekan bel
+    function burnQuestionTimeout() {
+      if (!liveState) return;
+      const completed = { ...(liveState.completedQuestions || {}) };
+      if (liveState.activeQuestionId) {
+        completed[liveState.activeQuestionId] = true;
+      }
+      stateRef.update({
+        buzzedTeamIndex: null,
+        tossupAvailable: false,
+        completedQuestions: completed,
+        questionResult: {
+          evaluated: true,
+          burned: true,
+          isCorrect: false,
+          points: 0,
+          teamName: "TANPA PENJAWAB",
+          isTossup: Boolean(liveState.isTossup)
+        },
+        timer: {
+          mode: liveState.timer ? liveState.timer.mode : "BUZZER",
+          duration: liveState.timer ? liveState.timer.duration : 60,
+          remaining: 0,
+          endTime: null,
+          running: false
+        },
+        sfxEvent: { type: "wrong", id: Date.now() }
+      });
+    }
+
     // Validasi Jawaban Benar / Salah (Utama & Lemparan 1x)
     function validateAnswer(isCorrect) {
       if (!liveState) return;
       if (liveState.questionResult && liveState.questionResult.evaluated) return;
 
-      const hasBuzzedTeam = typeof liveState.buzzedTeamIndex === "number";
-      const buzzedIdx = hasBuzzedTeam ? liveState.buzzedTeamIndex : 0;
+      if (typeof liveState.buzzedTeamIndex !== "number") {
+        alert("Tekan BEL tim yang menjawab terlebih dahulu ([1] / [2] / [3] atau klik tombol Bel Tim) sebelum menilai Benar atau Salah!");
+        return;
+      }
+
+      const buzzedIdx = liveState.buzzedTeamIndex;
       const teams = JSON.parse(JSON.stringify(liveState.teams || []));
-      const targetTeam = hasBuzzedTeam && teams[buzzedIdx] ? teams[buzzedIdx] : null;
+      const targetTeam = teams[buzzedIdx];
+      if (!targetTeam) return;
 
       const r = normalizeRoundCode(liveState.currentRound);
       const rule = getRoundRule(r);
@@ -1276,16 +1308,14 @@
       const activeBoost = { ...(liveState.boostActiveByTeam || {}) };
       const usedBoost = { ...(liveState.boostUsedByTeam || {}) };
 
-      const hasBoost = hasBuzzedTeam && Boolean(activeBoost[buzzedIdx]) && Boolean(rule.hasBoost);
+      const hasBoost = Boolean(activeBoost[buzzedIdx]) && Boolean(rule.hasBoost);
       const multiplier = hasBoost ? 2 : 1;
 
       const phasePts = isTossup ? rule.tossup : rule.main;
-      const rawDelta = isCorrect ? phasePts.correct : phasePts.wrong;
-      const finalDelta = targetTeam ? (rawDelta * multiplier) : 0;
+      const rawDelta = isCorrect ? Number(phasePts.correct) : Number(phasePts.wrong);
+      const finalDelta = rawDelta * multiplier;
 
-      if (targetTeam) {
-        targetTeam.score = (Number(targetTeam.score) || 0) + finalDelta;
-      }
+      targetTeam.score = (Number(targetTeam.score) || 0) + finalDelta;
 
       if (hasBoost) {
         activeBoost[buzzedIdx] = false;
@@ -1293,11 +1323,11 @@
       }
 
       const locked = Array.isArray(liveState.lockedTeams) ? [...liveState.lockedTeams] : [];
-      if (!isCorrect && hasBuzzedTeam && !locked.includes(buzzedIdx)) {
+      if (!isCorrect && !locked.includes(buzzedIdx)) {
         locked.push(buzzedIdx);
       }
 
-      const canOfferTossup = !isCorrect && hasBuzzedTeam && !isTossup && !Boolean(liveState.tossupUsed) && Boolean(rule.hasTossup);
+      const canOfferTossup = !isCorrect && !isTossup && !Boolean(liveState.tossupUsed) && Boolean(rule.hasTossup);
       const stoppedRem = getExactRemainingSeconds(liveState.timer);
 
       const completed = { ...(liveState.completedQuestions || {}) };
@@ -1317,7 +1347,7 @@
           burned: !canOfferTossup,
           isCorrect: Boolean(isCorrect),
           points: finalDelta,
-          teamName: targetTeam ? targetTeam.name : "WAKTU HABIS",
+          teamName: targetTeam.name,
           isTossup
         },
         timer: {
@@ -1366,7 +1396,6 @@
       const activeView = state.view || "STANDBY";
       document.getElementById("currentViewBadge").textContent = activeView;
 
-      // Sorot tombol layar proyektor yang sedang aktif
       const viewKeys = ["STANDBY", "PREPARATION", "ARENA", "ROUND_1", "ROUND_2", "ROUND_3", "SCORE_CHART", "FINISHED"];
       viewKeys.forEach(vk => {
         const btn = document.getElementById(`btnView_${vk}`);
@@ -1602,13 +1631,54 @@
         btnDirectTossup.textContent = "🔄 Lempar (R2/R3)";
       }
 
+      // Kotak Penjawab Aktif & Tombol Pintas Bel Tim
+      const respBox = document.getElementById("activeResponderBox");
+      const respText = document.getElementById("activeResponderText");
+      const quickBellWrap = document.getElementById("quickBellButtons");
+      quickBellWrap.className = count === 2 ? "grid grid-cols-2 gap-1.5" : "grid grid-cols-3 gap-1.5";
+
+      if (buzzedIdx !== null && teams[buzzedIdx]) {
+        const hasBoostOnBuzzed = Boolean(boostActiveMap[buzzedIdx]) && Boolean(rule.hasBoost);
+        respBox.className = isTossup
+          ? "rounded-xl p-3 border-2 border-orange-400 bg-orange-500/15 space-y-2"
+          : "rounded-xl p-3 border-2 border-[#dfb24c] bg-[#dfb24c]/15 space-y-2";
+        respText.className = isTossup
+          ? "text-xs font-black text-orange-300 text-center"
+          : "text-xs font-black text-[#f6e08d] text-center";
+        respText.textContent = `${isTossup ? "🔄 PENJAWAB LEMPARAN" : "🎙️ PENJAWAB UTAMA"}: ${teams[buzzedIdx].name}${hasBoostOnBuzzed ? " (⚡ 2X BOOST)" : ""}`;
+      } else {
+        respBox.className = "rounded-xl p-3 border border-slate-700/80 bg-[#040a18] space-y-2";
+        respText.className = isTossup
+          ? "text-xs font-extrabold text-orange-300 text-center"
+          : "text-xs font-extrabold text-slate-300 text-center";
+        respText.textContent = isTossup
+          ? "🔄 MODE LEMPARAN: Tekan BEL tim lawan yang menjawab!"
+          : "⏳ Menunggu Tim Menekan Bel [1] [2] [3]...";
+      }
+
+      quickBellWrap.innerHTML = teams.map((t, idx) => {
+        const isLocked = lockedSet.has(idx);
+        const isBuzzed = buzzedIdx === idx;
+        return `
+          <button ${isLocked ? "disabled" : `onclick="pressTeamBell(${idx}, false)"`}
+            class="py-1.5 px-2 rounded-lg text-[11px] font-black border transition ${isLocked
+              ? "bg-slate-900 text-slate-600 border-slate-800 cursor-not-allowed line-through"
+              : (isBuzzed
+                ? "bg-[#dfb24c] text-[#040a18] border-[#dfb24c]"
+                : "bg-[#0e1e45] hover:bg-[#18316e] text-slate-200 border-slate-700")}">
+            ${isLocked ? `🔒 ${escapeHtml(t.name)}` : `🔔 ${escapeHtml(t.name)}`}
+          </button>
+        `;
+      }).join("");
+
       // Info Poin Benar/Salah sesuai Ronde, Lemparan & Boost
       const phasePts = isTossup ? rule.tossup : rule.main;
-      const hasAnyActiveBoost = Object.values(boostActiveMap).some(Boolean);
-      const mult = (hasAnyActiveBoost && rule.hasBoost) ? 2 : 1;
+      const mult = (buzzedIdx !== null && Boolean(boostActiveMap[buzzedIdx]) && Boolean(rule.hasBoost)) ? 2 : 1;
+      const correctPts = Number(phasePts.correct) * mult;
+      const wrongPts = Number(phasePts.wrong) * mult;
 
-      document.getElementById("btnCorrectInfo").textContent = `+${phasePts.correct * mult} POIN`;
-      document.getElementById("btnWrongInfo").textContent = `${phasePts.wrong * mult} POIN`;
+      document.getElementById("btnCorrectInfo").textContent = `+${correctPts} POIN`;
+      document.getElementById("btnWrongInfo").textContent = `${wrongPts} POIN`;
 
       // Toggle Tombol Penjurian / Lemparan / Lanjut
       const qRes = state.questionResult;
@@ -1630,7 +1700,7 @@
         nextBox.classList.remove("hidden");
 
         const pts = Number(qRes.points) || 0;
-        const signed = pts >= 0 ? `+${pts}` : `${pts}`;
+        const signed = pts > 0 ? `+${pts}` : `${pts}`;
         if (qRes.isCorrect) {
           statusPill.className = "text-center py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300";
           statusPill.textContent = `✅ BENAR (${escapeHtml(qRes.teamName || "")}): ${signed} POIN`;
