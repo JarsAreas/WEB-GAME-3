@@ -248,11 +248,16 @@
       <div id="operatorTeamsGrid" class="space-y-2.5"></div>
     </section>
 
-    <!-- 4. TAMPIL SOAL, KUNCI JAWABAN KATEX & VALIDASI -->
+    <!-- 4. TAMPIL SOAL, KUNCI JAWABAN KATEX, LEMPAR 1X & VALIDASI -->
     <section class="bg-[#091533] border border-slate-800/90 rounded-2xl p-4 space-y-3">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">4. Preview Soal & Penjurian</span>
-        <span id="activeQIdBadge" class="px-2.5 py-0.5 rounded bg-[#dfb24c] text-[#040a18] text-xs font-black">R1-1</span>
+        <div class="flex items-center gap-1.5">
+          <span id="tossupStatusBadge" class="hidden px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-[#f6e08d] text-[11px] font-extrabold">
+            🔄 LEMPAR 1X READY
+          </span>
+          <span id="activeQIdBadge" class="px-2.5 py-0.5 rounded bg-[#dfb24c] text-[#040a18] text-xs font-black">R1-1</span>
+        </div>
       </div>
 
       <div class="bg-[#040a18] border border-amber-400/30 rounded-2xl p-3.5 space-y-3">
@@ -272,15 +277,19 @@
         </div>
       </div>
 
-      <!-- Tombol Utama Alur Soal -->
-      <div class="grid grid-cols-2 gap-2.5">
+      <!-- Tombol Utama Alur Soal & Lempar 1x (Ronde 2 & 3) -->
+      <div class="grid grid-cols-3 gap-2">
         <button onclick="startBoostPause()"
-          class="py-3 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-[#f6e08d] font-black text-xs transition">
+          class="py-3 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-[#f6e08d] font-black text-[11px] transition">
           ⚡ Jeda Boost (00:05)
         </button>
+        <button id="btnDirectTossup" onclick="startTossupBuzzer()"
+          class="py-3 px-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/45 text-orange-200 font-black text-[11px] transition">
+          🔄 Lempar 1x (00:10)
+        </button>
         <button onclick="startQuestionWithCountdown()"
-          class="py-3 px-3 rounded-xl bg-[#dfb24c] hover:bg-[#f0c762] text-[#040a18] font-black text-xs transition shadow">
-          📺 Hitung 1-2-3 & Tampil Soal
+          class="py-3 px-2 rounded-xl bg-[#dfb24c] hover:bg-[#f0c762] text-[#040a18] font-black text-[11px] transition shadow">
+          📺 Hitung 1-2-3 & Soal
         </button>
       </div>
 
@@ -296,15 +305,18 @@
         </button>
       </div>
 
-      <!-- Kontrol Lemparan (Muncul bila Ronde 2/3 & Penjawab Utama Salah/Habis) -->
-      <div id="tossupControlBox" class="hidden bg-amber-950/50 border border-amber-400/50 rounded-2xl p-3.5 space-y-2.5">
+      <!-- Kontrol Lemparan (Muncul otomatis bila Ronde 2/3 & Penjawab Utama Salah/Habis) -->
+      <div id="tossupControlBox" class="hidden bg-amber-950/60 border-2 border-amber-400/70 rounded-2xl p-3.5 space-y-2.5 shadow-lg">
         <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">
-          ⚠️ Penjawab Utama Gagal • Ronde Lemparan Tersedia (1x)
+          ⚠️ Penjawab Utama Gagal • Kesempatan Lempar 1x Tersedia!
+        </div>
+        <div id="tossupPointPreview" class="text-[11px] font-semibold text-amber-100/90">
+          Poin Lemparan: Benar +200 / Salah -50 (Tim penjawab pertama terkunci)
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="startTossupBuzzer()"
-            class="py-3 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#040a18] font-black text-xs transition">
-            🔄 Mulai Rebutan Lemparan (00:10)
+            class="py-3 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-[#040a18] font-black text-xs transition shadow">
+            🔄 Lempar ke Tim Lain (00:10)
           </button>
           <button onclick="burnQuestionNoTossup()"
             class="py-3 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-xs border border-slate-600 transition">
@@ -352,7 +364,7 @@
 
   <script>
     /* =========================================================
-       HELPER KATEX, AUDIO FEEDBACK OPERATOR & NORMALISASI DATA
+       HELPER KATEX, AUDIO FEEDBACK OPERATOR & ATURAN RONDE
        ========================================================= */
     const KATEX_RENDER_OPTIONS = {
       delimiters: [
@@ -419,6 +431,44 @@
       if (r === "2") return "2";
       if (r === "3") return "3";
       return "1";
+    }
+
+    function getRoundRule(roundCode) {
+      const r = normalizeRoundCode(roundCode);
+      const defaults = {
+        "1": {
+          main: { correct: 100, wrong: -50 },
+          tossup: { correct: 100, wrong: -50 },
+          hasTossup: false,
+          hasBoost: false
+        },
+        "2": {
+          main: { correct: 200, wrong: -100 },
+          tossup: { correct: 200, wrong: -50 },
+          hasTossup: true,
+          hasBoost: true
+        },
+        "3": {
+          main: { correct: 300, wrong: -150 },
+          tossup: { correct: 300, wrong: -75 },
+          hasTossup: true,
+          hasBoost: true
+        },
+        "TB": {
+          main: { correct: 100, wrong: -100 },
+          tossup: { correct: 100, wrong: -100 },
+          hasTossup: false,
+          hasBoost: false
+        }
+      };
+      const base = defaults[r] || defaults["1"];
+      const cfgRule = (cfg.GAME_RULES && cfg.GAME_RULES.POINTS && cfg.GAME_RULES.POINTS[r]) || {};
+      return {
+        main: cfgRule.main || base.main,
+        tossup: cfgRule.tossup || base.tossup,
+        hasTossup: typeof cfgRule.hasTossup === "boolean" ? cfgRule.hasTossup : base.hasTossup,
+        hasBoost: typeof cfgRule.hasBoost === "boolean" ? cfgRule.hasBoost : base.hasBoost
+      };
     }
 
     function filterQuestionsBySession(allList, sessionLabel) {
@@ -560,6 +610,7 @@
         buzzedTeamIndex: null,
         isTossup: false,
         tossupAvailable: false,
+        tossupUsed: false,
         lockedTeams: [],
         completedQuestions: {},
         boostActiveByTeam: {},
@@ -775,7 +826,7 @@
     }
 
     // =========================================================
-    // D. ALUR RONDE, FASE RONDE (5 SOAL), HITUNG 1-2-3, & PENJURIAN
+    // D. ALUR RONDE, FASE RONDE (5 SOAL), HITUNG 1-2-3, & LEMPAR 1X
     // =========================================================
     function buildQuestionId(roundCode, num) {
       const r = normalizeRoundCode(roundCode);
@@ -820,6 +871,7 @@
         buzzedTeamIndex: null,
         isTossup: false,
         tossupAvailable: false,
+        tossupUsed: false,
         lockedTeams: [],
         questionResult: null,
         countdownOverlay: { active: false, subtitle: "", label: "", id: 0 },
@@ -838,6 +890,7 @@
           buzzedTeamIndex: null,
           isTossup: false,
           tossupAvailable: false,
+          tossupUsed: false,
           lockedTeams: [],
           questionResult: null,
           countdownOverlay: { active: false, subtitle: "", label: "", id: 0 },
@@ -867,6 +920,7 @@
         buzzedTeamIndex: null,
         isTossup: false,
         tossupAvailable: false,
+        tossupUsed: false,
         lockedTeams: [],
         questionResult: null,
         countdownOverlay: { active: false, subtitle: "", label: "", id: 0 },
@@ -952,6 +1006,7 @@
         buzzedTeamIndex: null,
         isTossup: false,
         tossupAvailable: false,
+        tossupUsed: false,
         lockedTeams: [],
         boostActiveByTeam: {},
         questionResult: null,
@@ -1019,6 +1074,7 @@
         buzzedTeamIndex: null,
         isTossup: false,
         tossupAvailable: false,
+        tossupUsed: false,
         lockedTeams: [],
         questionResult: null,
         countdownOverlay: { active: true, subtitle, label: "1", id: Date.now() },
@@ -1143,14 +1199,38 @@
       });
     }
 
-    // Mulai Rebutan Lemparan (00:10) pada Ronde 2 atau 3
+    // Mulai Rebutan Lemparan 1x (00:10) pada Ronde 2 atau 3
     function startTossupBuzzer() {
       if (!liveState) return;
+      const r = normalizeRoundCode(liveState.currentRound);
+      const rule = getRoundRule(r);
+      if (!rule.hasTossup) {
+        alert("Fitur Lempar 1x hanya tersedia pada Ronde 2 dan Ronde 3.");
+        return;
+      }
+      if (liveState.tossupUsed || liveState.isTossup) {
+        alert("Kesempatan Lempar 1x untuk soal ini sudah digunakan!");
+        return;
+      }
+
+      clearCountdownTimers();
+      const locked = Array.isArray(liveState.lockedTeams) ? [...liveState.lockedTeams] : [];
+      if (typeof liveState.buzzedTeamIndex === "number" && !locked.includes(liveState.buzzedTeamIndex)) {
+        locked.push(liveState.buzzedTeamIndex);
+      }
+
+      const q = findQuestion(r, liveState.currentNumber, liveState.activeQuestionId);
+
       stateRef.update({
+        view: "QUESTION",
+        activeQuestionId: q.id || buildQuestionId(r, liveState.currentNumber),
         buzzedTeamIndex: null,
+        lockedTeams: locked,
         isTossup: true,
         tossupAvailable: false,
+        tossupUsed: true,
         questionResult: null,
+        countdownOverlay: { active: false, subtitle: "", label: "", id: 0 },
         timer: {
           mode: "TOSSUP_BUZZER",
           duration: 10,
@@ -1180,29 +1260,32 @@
       });
     }
 
-    // Validasi Jawaban Benar / Salah (Utama & Lemparan)
+    // Validasi Jawaban Benar / Salah (Utama & Lemparan 1x)
     function validateAnswer(isCorrect) {
       if (!liveState) return;
       if (liveState.questionResult && liveState.questionResult.evaluated) return;
 
-      const buzzedIdx = typeof liveState.buzzedTeamIndex === "number" ? liveState.buzzedTeamIndex : 0;
+      const hasBuzzedTeam = typeof liveState.buzzedTeamIndex === "number";
+      const buzzedIdx = hasBuzzedTeam ? liveState.buzzedTeamIndex : 0;
       const teams = JSON.parse(JSON.stringify(liveState.teams || []));
-      const targetTeam = teams[buzzedIdx] || { name: "TIM" };
+      const targetTeam = hasBuzzedTeam && teams[buzzedIdx] ? teams[buzzedIdx] : null;
 
       const r = normalizeRoundCode(liveState.currentRound);
-      const rule = cfg.GAME_RULES.POINTS[r] || cfg.GAME_RULES.POINTS["1"];
+      const rule = getRoundRule(r);
       const isTossup = Boolean(liveState.isTossup);
       const activeBoost = { ...(liveState.boostActiveByTeam || {}) };
       const usedBoost = { ...(liveState.boostUsedByTeam || {}) };
 
-      const hasBoost = Boolean(activeBoost[buzzedIdx]) && Boolean(rule.hasBoost);
+      const hasBoost = hasBuzzedTeam && Boolean(activeBoost[buzzedIdx]) && Boolean(rule.hasBoost);
       const multiplier = hasBoost ? 2 : 1;
 
       const phasePts = isTossup ? rule.tossup : rule.main;
       const rawDelta = isCorrect ? phasePts.correct : phasePts.wrong;
-      const finalDelta = rawDelta * multiplier;
+      const finalDelta = targetTeam ? (rawDelta * multiplier) : 0;
 
-      targetTeam.score = (Number(targetTeam.score) || 0) + finalDelta;
+      if (targetTeam) {
+        targetTeam.score = (Number(targetTeam.score) || 0) + finalDelta;
+      }
 
       if (hasBoost) {
         activeBoost[buzzedIdx] = false;
@@ -1210,11 +1293,11 @@
       }
 
       const locked = Array.isArray(liveState.lockedTeams) ? [...liveState.lockedTeams] : [];
-      if (!isCorrect && !locked.includes(buzzedIdx)) {
+      if (!isCorrect && hasBuzzedTeam && !locked.includes(buzzedIdx)) {
         locked.push(buzzedIdx);
       }
 
-      const canOfferTossup = !isCorrect && !isTossup && Boolean(rule.hasTossup);
+      const canOfferTossup = !isCorrect && hasBuzzedTeam && !isTossup && !Boolean(liveState.tossupUsed) && Boolean(rule.hasTossup);
       const stoppedRem = getExactRemainingSeconds(liveState.timer);
 
       const completed = { ...(liveState.completedQuestions || {}) };
@@ -1234,7 +1317,7 @@
           burned: !canOfferTossup,
           isCorrect: Boolean(isCorrect),
           points: finalDelta,
-          teamName: targetTeam.name,
+          teamName: targetTeam ? targetTeam.name : "WAKTU HABIS",
           isTossup
         },
         timer: {
@@ -1326,8 +1409,8 @@
       const roundCodes = ["1", "2", "3", "TB"];
       const roundTitles = {
         "1": "RONDE 1 • MUDAH (+100 / -50)",
-        "2": "RONDE 2 • SEDANG (LEMPAR & BOOST)",
-        "3": "RONDE 3 • SULIT (LEMPAR & BOOST)",
+        "2": "RONDE 2 • SEDANG (LEMPAR 1X & BOOST)",
+        "3": "RONDE 3 • SULIT (LEMPAR 1X & BOOST)",
         "TB": "TIE-BREAKER (+100 / -100)"
       };
       document.getElementById("roundSummaryLabel").textContent = roundTitles[r] || "";
@@ -1481,9 +1564,45 @@
         imgEl.removeAttribute("src");
       }
 
-      // Info Poin Benar/Salah sesuai Ronde, Lemparan & Boost
-      const rule = cfg.GAME_RULES.POINTS[r] || cfg.GAME_RULES.POINTS["1"];
+      // Status & Tombol Lempar 1x (Khusus Ronde 2 & 3)
+      const rule = getRoundRule(r);
       const isTossup = Boolean(state.isTossup);
+      const isTossupUsed = Boolean(state.tossupUsed) || isTossup;
+
+      const tossupBadge = document.getElementById("tossupStatusBadge");
+      const btnDirectTossup = document.getElementById("btnDirectTossup");
+      const tossupPointPreview = document.getElementById("tossupPointPreview");
+
+      if (rule.hasTossup) {
+        tossupBadge.classList.remove("hidden");
+        if (isTossup) {
+          tossupBadge.className = "px-2.5 py-0.5 rounded bg-orange-500 text-[#040a18] text-[11px] font-black";
+          tossupBadge.textContent = "🔄 MODE LEMPARAN AKTIF";
+        } else if (isTossupUsed) {
+          tossupBadge.className = "px-2.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[11px] font-bold";
+          tossupBadge.textContent = "🔄 LEMPAR 1X TERPAKAI";
+        } else {
+          tossupBadge.className = "px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-[#f6e08d] text-[11px] font-extrabold";
+          tossupBadge.textContent = "🔄 LEMPAR 1X READY";
+        }
+
+        btnDirectTossup.disabled = isTossupUsed;
+        btnDirectTossup.className = isTossupUsed
+          ? "py-3 px-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 font-bold text-[11px] cursor-not-allowed line-through"
+          : "py-3 px-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/45 text-orange-200 font-black text-[11px] transition active:scale-95";
+        btnDirectTossup.textContent = isTossupUsed ? "🔄 Lempar Terpakai" : "🔄 Lempar 1x (00:10)";
+
+        if (tossupPointPreview) {
+          tossupPointPreview.textContent = `Poin Lemparan Ronde ${r}: Benar +${rule.tossup.correct} / Salah ${rule.tossup.wrong} (Tim penjawab pertama otomatis terkunci)`;
+        }
+      } else {
+        tossupBadge.classList.add("hidden");
+        btnDirectTossup.disabled = true;
+        btnDirectTossup.className = "py-3 px-2 rounded-xl bg-slate-900/70 border border-slate-800 text-slate-600 font-bold text-[11px] cursor-not-allowed";
+        btnDirectTossup.textContent = "🔄 Lempar (R2/R3)";
+      }
+
+      // Info Poin Benar/Salah sesuai Ronde, Lemparan & Boost
       const phasePts = isTossup ? rule.tossup : rule.main;
       const hasAnyActiveBoost = Object.values(boostActiveMap).some(Boolean);
       const mult = (hasAnyActiveBoost && rule.hasBoost) ? 2 : 1;
